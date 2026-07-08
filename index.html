@@ -86,7 +86,18 @@ body {
 .mix-ch { display: flex; align-items: center; gap: 7px; }
 .mix-label { font-size: 10px; letter-spacing: 2px; color: #8a877c; }
 .mix-ch.master .mix-label { color: #f07820; }
-.mix-ch input[type="range"] {
+#studio-sc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+  border-left: 1px solid #3a3a3e;
+}
+.sc-title { font-size: 10px; letter-spacing: 2px; color: #8a877c; }
+.sc-ctl { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sc-ctl span { font-size: 8px; letter-spacing: 1px; color: #6a675e; }
+.mix-ch input[type="range"],
+.sc-ctl input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 88px;
@@ -96,7 +107,8 @@ body {
   outline: none;
   cursor: pointer;
 }
-.mix-ch input[type="range"]::-webkit-slider-thumb {
+.mix-ch input[type="range"]::-webkit-slider-thumb,
+.sc-ctl input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 10px;
@@ -106,6 +118,7 @@ body {
   border: 1px solid #77777d;
   box-shadow: inset 0 0 0 1px #1c1c1f, 0 1px 3px rgba(0,0,0,.5);
 }
+.sc-ctl input[type="range"] { width: 56px; }
 .mix-mute { padding: 4px 8px; font-size: 11px; }
 .mix-mute.on {
   background: #5c1f1a;
@@ -1305,6 +1318,13 @@ html { font-size: 14px; }
     <span class="bpm-label">BPM</span>
   </div>
   <button id="studio-sync" class="st-btn on">ARP SYNC</button>
+  <div id="studio-sc">
+    <span class="sc-title">SIDECHAIN</span>
+    <label class="sc-ctl"><input type="range" id="sc-depth" min="0" max="1" step="0.01" value="0.5"><span>DEPTH</span></label>
+    <label class="sc-ctl"><input type="range" id="sc-attack" min="0.001" max="0.05" step="0.001" value="0.008"><span>ATT</span></label>
+    <label class="sc-ctl"><input type="range" id="sc-hold" min="0" max="0.2" step="0.005" value="0.03"><span>HOLD</span></label>
+    <label class="sc-ctl"><input type="range" id="sc-release" min="0.02" max="0.6" step="0.01" value="0.18"><span>REL</span></label>
+  </div>
   <div id="studio-mixer">
     <div class="mix-ch">
       <span class="mix-label">SYNTH</span>
@@ -1857,13 +1877,29 @@ const Studio = (() => {
     const drums = c.createGain();
     synth.gain.value = mix.muteSynth ? 0 : mix.synth;
     drums.gain.value = mix.muteDrums ? 0 : mix.drums;
-    synth.connect(master);
+    const duck = c.createGain();   // sidechain v sérii za synth bus — nesahá na mixer gain
+    synth.connect(duck);
+    duck.connect(master);
     drums.connect(master);
-    buses = { synth, drums, master, limiter };
+    buses = { synth, drums, master, limiter, duck };
     return buses;
   }
 
   function bus(name) { return ensureBuses()[name]; }
+
+  // ---- SIDECHAIN: kick → duck obálka na synth bus (A/H/R, sample-accurate) ----
+  const sc = { depth: 0.5, attack: 0.008, hold: 0.03, release: 0.18 };
+
+  function duckAt(t) {
+    if (sc.depth <= 0) return;
+    const g = ensureBuses().duck.gain;
+    const t0 = Math.max(t, ctx.currentTime);
+    if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t0);
+    else { g.cancelScheduledValues(t0); g.setValueAtTime(1, t0); }
+    g.linearRampToValueAtTime(1 - sc.depth, t0 + sc.attack);
+    g.setValueAtTime(1 - sc.depth, t0 + sc.attack + sc.hold);
+    g.linearRampToValueAtTime(1, t0 + sc.attack + sc.hold + sc.release);
+  }
 
   function applyMix() {
     if (!buses) return;
@@ -1917,6 +1953,7 @@ const Studio = (() => {
 
     const hookChannel = (slId, muteId, volKey, muteKey) => {
       const sl = document.getElementById(slId);
+      sl.value = mix[volKey];   // JS stav je zdroj pravdy — brání form-state restore prohlížeče
       sl.addEventListener('input', () => { mix[volKey] = +sl.value; applyMix(); });
       if (muteId) {
         const m = document.getElementById(muteId);
@@ -1926,9 +1963,19 @@ const Studio = (() => {
     hookChannel('mix-synth',  'mute-synth', 'synth',  'muteSynth');
     hookChannel('mix-drums',  'mute-drums', 'drums',  'muteDrums');
     hookChannel('mix-master', null,         'master', null);
+
+    const hookSc = (id, key) => {
+      const el = document.getElementById(id);
+      el.value = sc[key];   // JS stav je zdroj pravdy — brání form-state restore prohlížeče
+      el.addEventListener('input', () => { sc[key] = +el.value; });
+    };
+    hookSc('sc-depth',   'depth');
+    hookSc('sc-attack',  'attack');
+    hookSc('sc-hold',    'hold');
+    hookSc('sc-release', 'release');
   }
 
-  return { getCtx, bus, notifyTransport, notifyTempo, init };
+  return { getCtx, bus, duckAt, notifyTransport, notifyTempo, init };
 })();
 
 // ============================================================
@@ -4566,6 +4613,7 @@ function seqTick() {
 function scheduleStep(step, time) {
   const vel = S.pattern.accent[step] ? 1 : 0.65;   // accent zvedne velocity kroku
   INSTRUMENTS.forEach(inst => { if (S.pattern[inst.id][step]) inst.play(time, vel); });
+  if (S.pattern.kick[step]) Studio.duckAt(time);   // sidechain: kick pumpuje synth bus
   // vizuální kurzor synchronizovaný s audio časem naplánovaného kroku
   const delayMs = Math.max(0, (time - A.ctx.currentTime) * 1000);
   setTimeout(() => { if (S.playing) paintCursor(step); }, delayMs);

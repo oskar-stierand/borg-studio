@@ -44,7 +44,8 @@ Před každou prací načti soubory se statusem `Todo` z `tasks/`.
 | API | Účel |
 |-----|------|
 | `Studio.getCtx()` | Jediný sdílený `AudioContext` (lazy, s resume) — oba enginy ho používají místo vlastního |
-| `Studio.bus('synth'\|'drums'\|'master')` | Mixer sběrnice; enginy se připojují do své sběrnice místo `ctx.destination` (graf: bus → master → limiter → destination) |
+| `Studio.bus('synth'\|'drums'\|'master')` | Mixer sběrnice; enginy se připojují do své sběrnice místo `ctx.destination` (graf: synth bus → duck → master ← drums bus, master → limiter → destination) |
+| `Studio.duckAt(time)` | Sidechain: naplánuje A/H/R duck obálku na synth bus v daném audio čase; volá `scheduleStep` XR-09 pro kroky s kickem |
 | `Studio.notifyTransport(bool)` | XR-09 hlásí start/stop → aktualizace studio lišty |
 | `Studio.notifyTempo(bpm)` | XR-09 hlásí změnu tempa → studio BPM displej + ARP SYNC |
 | `XS20.init()` / `XR09.init()` | Boot modulu (nahrazuje původní DOMContentLoaded) |

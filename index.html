@@ -18,6 +18,7 @@ body {
   top: 0;
   z-index: 2000;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 20px;
   padding: 10px 22px;
@@ -75,6 +76,42 @@ body {
   border-color: #7fdc66;
   color: #a5e88f;
   box-shadow: 0 0 8px rgba(127,220,102,.35);
+}
+#studio-mixer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+}
+.mix-ch { display: flex; align-items: center; gap: 7px; }
+.mix-label { font-size: 10px; letter-spacing: 2px; color: #8a877c; }
+.mix-ch.master .mix-label { color: #f07820; }
+.mix-ch input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 88px;
+  height: 4px;
+  background: #3a3a3e;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.mix-ch input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 18px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #4a4a50, #2d2d32);
+  border: 1px solid #77777d;
+  box-shadow: inset 0 0 0 1px #1c1c1f, 0 1px 3px rgba(0,0,0,.5);
+}
+.mix-mute { padding: 4px 8px; font-size: 11px; }
+.mix-mute.on {
+  background: #5c1f1a;
+  border-color: #d23a2a;
+  color: #f0a49b;
+  box-shadow: 0 0 8px rgba(210,58,42,.4);
 }
 .studio-section-label {
   font-family: 'Share Tech Mono', monospace;
@@ -1268,6 +1305,22 @@ html { font-size: 14px; }
     <span class="bpm-label">BPM</span>
   </div>
   <button id="studio-sync" class="st-btn on">ARP SYNC</button>
+  <div id="studio-mixer">
+    <div class="mix-ch">
+      <span class="mix-label">SYNTH</span>
+      <input type="range" id="mix-synth" min="0" max="1.2" step="0.01" value="1">
+      <button id="mute-synth" class="st-btn mix-mute">M</button>
+    </div>
+    <div class="mix-ch">
+      <span class="mix-label">DRUMS</span>
+      <input type="range" id="mix-drums" min="0" max="1.2" step="0.01" value="1">
+      <button id="mute-drums" class="st-btn mix-mute">M</button>
+    </div>
+    <div class="mix-ch master">
+      <span class="mix-label">MASTER</span>
+      <input type="range" id="mix-master" min="0" max="1" step="0.01" value="0.85">
+    </div>
+  </div>
 </header>
 
 <div class="studio-section-label">XS-20 SYNTHESIZER</div>
@@ -1783,6 +1836,43 @@ const Studio = (() => {
     return ctx;
   }
 
+  // ---- MIXER: synth/drums bus → master → limiter → destination ----
+  const mix = { synth: 1, drums: 1, master: 0.85, muteSynth: false, muteDrums: false };
+  let buses = null;
+
+  function ensureBuses() {
+    if (buses) return buses;
+    const c = getCtx();
+    const master = c.createGain();
+    master.gain.value = mix.master;
+    const limiter = c.createDynamicsCompressor();
+    limiter.threshold.value = -2;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.05;
+    master.connect(limiter);
+    limiter.connect(c.destination);
+    const synth = c.createGain();
+    const drums = c.createGain();
+    synth.gain.value = mix.muteSynth ? 0 : mix.synth;
+    drums.gain.value = mix.muteDrums ? 0 : mix.drums;
+    synth.connect(master);
+    drums.connect(master);
+    buses = { synth, drums, master, limiter };
+    return buses;
+  }
+
+  function bus(name) { return ensureBuses()[name]; }
+
+  function applyMix() {
+    if (!buses) return;
+    const setGain = (node, v) => node.gain.setTargetAtTime(v, ctx.currentTime, 0.015); // rampa proti lupancům
+    setGain(buses.synth,  mix.muteSynth ? 0 : mix.synth);
+    setGain(buses.drums,  mix.muteDrums ? 0 : mix.drums);
+    setGain(buses.master, mix.master);
+  }
+
   // ARP SYNC: arpeggiátor XS-20 běží v osminách studiového tempa
   function applyArpSync() {
     if (st.arpSync) XS20.setArpRate(st.bpm / 30);
@@ -1824,9 +1914,21 @@ const Studio = (() => {
       applyArpSync();
     });
     applyArpSync();
+
+    const hookChannel = (slId, muteId, volKey, muteKey) => {
+      const sl = document.getElementById(slId);
+      sl.addEventListener('input', () => { mix[volKey] = +sl.value; applyMix(); });
+      if (muteId) {
+        const m = document.getElementById(muteId);
+        m.addEventListener('click', () => { mix[muteKey] = !mix[muteKey]; m.classList.toggle('on', mix[muteKey]); applyMix(); });
+      }
+    };
+    hookChannel('mix-synth',  'mute-synth', 'synth',  'muteSynth');
+    hookChannel('mix-drums',  'mute-drums', 'drums',  'muteDrums');
+    hookChannel('mix-master', null,         'master', null);
   }
 
-  return { getCtx, notifyTransport, notifyTempo, init };
+  return { getCtx, bus, notifyTransport, notifyTempo, init };
 })();
 
 // ============================================================
@@ -2083,7 +2185,7 @@ function initAudio() {
   chorusMerge.connect(S.chorusMixGain);
 
   // ── Final routing ──
-  // voices → voiceBus → dry + FX sends → masterGain → limiter → destination
+  // voices → voiceBus → dry + FX sends → masterGain → limiter → Studio synth bus
   S.voiceBus = ctx.createGain();
   S.voiceBus.gain.value = 1;
   S.voiceBus.connect(S.dryGain);
@@ -2094,7 +2196,7 @@ function initAudio() {
   S.convolver.connect(S.reverbGain);
   [S.dryGain, S.reverbGain, S.delayMix, S.chorusMixGain].forEach(n => n.connect(S.masterGain));
   S.masterGain.connect(S.limiter);
-  S.limiter.connect(ctx.destination);
+  S.limiter.connect(Studio.bus('synth'));
 }
 
 // ──────────────────────────────────────────────
@@ -4184,10 +4286,10 @@ function initAudio() {
   A.lp.connect(A.hp);
   A.hp.connect(A.sat);
   A.sat.connect(A.dry);
-  A.dry.connect(A.ctx.destination);
+  A.dry.connect(Studio.bus('drums'));
   A.sat.connect(A.comp);
   A.comp.connect(A.wet);
-  A.wet.connect(A.ctx.destination);
+  A.wet.connect(Studio.bus('drums'));
   A.noiseBuf = buildNoiseBuffer();
   A.driveCurve = makeDriveCurve(2.5);
 }

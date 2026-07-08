@@ -44,6 +44,7 @@ Před každou prací načti soubory se statusem `Todo` z `tasks/`.
 | API | Účel |
 |-----|------|
 | `Studio.getCtx()` | Jediný sdílený `AudioContext` (lazy, s resume) — oba enginy ho používají místo vlastního |
+| `Studio.bus('synth'\|'drums'\|'master')` | Mixer sběrnice; enginy se připojují do své sběrnice místo `ctx.destination` (graf: bus → master → limiter → destination) |
 | `Studio.notifyTransport(bool)` | XR-09 hlásí start/stop → aktualizace studio lišty |
 | `Studio.notifyTempo(bpm)` | XR-09 hlásí změnu tempa → studio BPM displej + ARP SYNC |
 | `XS20.init()` / `XR09.init()` | Boot modulu (nahrazuje původní DOMContentLoaded) |
@@ -59,7 +60,7 @@ Před každou prací načti soubory se statusem `Todo` z `tasks/`.
 
 ### Ostatní integrační detaily
 - localStorage klíč presetů XS-20 je `borgstudio_xs20_v1` (záměrně jiný než standalone `ms20web_v3` — studio a standalone si presety nesdílí).
-- Oba enginy zatím připojují výstup přímo na `ctx.destination` — společný mixer je budoucí task.
+- Výstupy enginů jdou přes společný mixer (KOS-41): `S.limiter` XS-20 → synth bus, `A.dry`+`A.wet` XR-09 → drums bus; master má brick-wall limiter proti clippingu součtu.
 
 ---
 

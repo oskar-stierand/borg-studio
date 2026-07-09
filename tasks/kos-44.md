@@ -1,6 +1,6 @@
 # KOS-44: Sync XS-20 v5.7 (KOS-19) — fyzika kabelů + guard klaviatury
 
-**Status:** Done (v1.4)
+**Status:** Done (v1.4, PR #1)
 
 ## Ověřeno (Chrome, localhost)
 

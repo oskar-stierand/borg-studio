@@ -4,6 +4,16 @@ Všechny změny jsou řazeny od nejnovějších. Formát vychází z [Keep a Cha
 
 ---
 
+## [1.5] — 2026-07-09
+
+### Přidáno
+- **BORG CX-4 MIXING CONSOLE (KOS-45)** — mix a sidechain se přestěhovaly z lišty do vlastní „hardware" jednotky mezi nástroji: MIXER s vertikálními fadery SYNTH/DRUMS/MASTER + MUTE a prázdnými meter wells (metering = KOS-46); SIDECHAIN s knoby DEPTH/ATT/HOLD/REL s číselnými displeji a tmavým displejem živě kreslícím duck obálku; lišta zeštíhlela na transport (RUN/STOP, BPM, ARP SYNC)
+
+### Poznámky
+- Aktuální Chrome tiše zahazuje AudioParam automation eventy v první ~1 s po vzniku AudioContextu a `param.value` nereflektuje běžící automation — GR metr v KOS-46 proto musí číst signál (AnalyserNode), ne `duck.gain.value`
+
+---
+
 ## [1.4] — 2026-07-09
 
 ### Změněno

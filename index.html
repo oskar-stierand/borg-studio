@@ -77,49 +77,133 @@ body {
   color: #a5e88f;
   box-shadow: 0 0 8px rgba(127,220,102,.35);
 }
-#studio-mixer {
+/* ── CX-4 CONSOLE (KOS-45) ─────────────────────── */
+#console {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-left: auto;
+  justify-content: center;
+  padding: 14px 20px 6px;
+  font-family: 'Share Tech Mono', monospace;
 }
-.mix-ch { display: flex; align-items: center; gap: 7px; }
-.mix-label { font-size: 10px; letter-spacing: 2px; color: #8a877c; }
-.mix-ch.master .mix-label { color: #f07820; }
-#studio-sc {
+.con-chassis {
+  background: linear-gradient(180deg, #2a2a2e 0%, #1d1d21 8%, #1a1a1e 100%);
+  border: 2px solid #0a0a0a;
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  padding: 14px 26px 20px;
+  min-width: 760px;
+}
+.con-header {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-left: 16px;
-  border-left: 1px solid #3a3a3e;
+  align-items: baseline;
+  gap: 14px;
+  border-bottom: 1px solid #3a3a3e;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
 }
-.sc-title { font-size: 10px; letter-spacing: 2px; color: #8a877c; }
-.sc-ctl { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.sc-ctl span { font-size: 8px; letter-spacing: 1px; color: #6a675e; }
-.mix-ch input[type="range"],
-.sc-ctl input[type="range"] {
+.con-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: #f0ede0;
+}
+.con-logo span { color: #f07820; }
+.con-sub { font-size: 10px; letter-spacing: 3px; color: #6a675e; }
+.con-body { display: flex; gap: 30px; align-items: stretch; }
+.con-sec-title {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #8a877c;
+  margin-bottom: 10px;
+}
+.con-sec-title em { font-style: normal; color: #5a574e; letter-spacing: 1px; margin-left: 8px; }
+.con-mixer { padding-right: 30px; border-right: 1px solid #3a3a3e; }
+.con-channels { display: flex; gap: 22px; }
+.con-ch { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.con-strip { display: flex; align-items: stretch; gap: 6px; }
+.con-meter {
+  width: 12px;
+  height: 130px;
+  background: #121214;
+  border: 1px solid #333338;
+  border-radius: 2px;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.7);
+}
+.con-fader {
   -webkit-appearance: none;
   appearance: none;
-  width: 88px;
-  height: 4px;
-  background: #3a3a3e;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 30px;
+  height: 130px;
+  background: linear-gradient(90deg, transparent 13px, #101012 13px, #101012 17px, transparent 17px);
   border-radius: 2px;
   outline: none;
   cursor: pointer;
 }
-.mix-ch input[type="range"]::-webkit-slider-thumb,
-.sc-ctl input[type="range"]::-webkit-slider-thumb {
+.con-fader::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 10px;
-  height: 18px;
+  width: 30px;
+  height: 16px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #4a4a50, #2d2d32);
+  background: linear-gradient(180deg, #4a4a50 0%, #2d2d32 45%, #1e1e22 50%, #2d2d32 55%, #3c3c42 100%);
   border: 1px solid #77777d;
-  box-shadow: inset 0 0 0 1px #1c1c1f, 0 1px 3px rgba(0,0,0,.5);
+  box-shadow: inset 0 0 0 1px #1c1c1f, 0 2px 5px rgba(0,0,0,.6);
 }
-.sc-ctl input[type="range"] { width: 56px; }
-.mix-mute { padding: 4px 8px; font-size: 11px; }
+.con-ch-label { font-size: 10px; letter-spacing: 2px; color: #8a877c; }
+.con-ch.master .con-ch-label { color: #f07820; }
+.con-mute-spacer { height: 22px; }
+.mix-mute { padding: 4px 10px; font-size: 10px; letter-spacing: 1px; }
+.con-sc { display: flex; flex-direction: column; }
+.con-sc-body { display: flex; gap: 18px; align-items: stretch; flex: 1; }
+.con-knobs {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 10px 18px;
+  align-content: center;
+}
+.con-knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: ns-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.con-knob-val {
+  font-size: 11px;
+  color: #f0ede0;
+  background: #131315;
+  border: 1px solid #333338;
+  border-radius: 2px;
+  padding: 1px 6px;
+  min-width: 52px;
+  text-align: center;
+}
+.con-knob-label { font-size: 9px; letter-spacing: 2px; color: #6a675e; }
+.con-display {
+  background: #131315;
+  border: 1px solid #333338;
+  border-radius: 3px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.7);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+}
+#sc-env { display: block; width: 440px; height: 150px; }
+.con-gr { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.con-gr-well {
+  width: 14px;
+  flex: 1;
+  background: #121214;
+  border: 1px solid #333338;
+  border-radius: 2px;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.7);
+}
+.con-gr-label { font-size: 9px; letter-spacing: 2px; color: #6a675e; }
 .mix-mute.on {
   background: #5c1f1a;
   border-color: #d23a2a;
@@ -1318,29 +1402,6 @@ html { font-size: 14px; }
     <span class="bpm-label">BPM</span>
   </div>
   <button id="studio-sync" class="st-btn on">ARP SYNC</button>
-  <div id="studio-sc">
-    <span class="sc-title">SIDECHAIN</span>
-    <label class="sc-ctl"><input type="range" id="sc-depth" min="0" max="1" step="0.01" value="0.5"><span>DEPTH</span></label>
-    <label class="sc-ctl"><input type="range" id="sc-attack" min="0.001" max="0.05" step="0.001" value="0.008"><span>ATT</span></label>
-    <label class="sc-ctl"><input type="range" id="sc-hold" min="0" max="0.2" step="0.005" value="0.03"><span>HOLD</span></label>
-    <label class="sc-ctl"><input type="range" id="sc-release" min="0.02" max="0.6" step="0.01" value="0.18"><span>REL</span></label>
-  </div>
-  <div id="studio-mixer">
-    <div class="mix-ch">
-      <span class="mix-label">SYNTH</span>
-      <input type="range" id="mix-synth" min="0" max="1.2" step="0.01" value="1">
-      <button id="mute-synth" class="st-btn mix-mute">M</button>
-    </div>
-    <div class="mix-ch">
-      <span class="mix-label">DRUMS</span>
-      <input type="range" id="mix-drums" min="0" max="1.2" step="0.01" value="1">
-      <button id="mute-drums" class="st-btn mix-mute">M</button>
-    </div>
-    <div class="mix-ch master">
-      <span class="mix-label">MASTER</span>
-      <input type="range" id="mix-master" min="0" max="1" step="0.01" value="0.85">
-    </div>
-  </div>
 </header>
 
 <div class="studio-section-label">XS-20 SYNTHESIZER</div>
@@ -1650,6 +1711,81 @@ html { font-size: 14px; }
 </div>
 
 
+</div>
+
+<div class="studio-section-label">CX-4 MIXING CONSOLE</div>
+<div id="console">
+  <div class="con-chassis">
+    <div class="con-header">
+      <span class="con-logo">BORG <span>CX-4</span></span>
+      <span class="con-sub">MIXING CONSOLE &middot; SIDECHAIN</span>
+    </div>
+    <div class="con-body">
+      <section class="con-mixer">
+        <div class="con-sec-title">MIXER</div>
+        <div class="con-channels">
+          <div class="con-ch">
+            <div class="con-strip">
+              <div class="con-meter" id="vu-synth"></div>
+              <input type="range" id="mix-synth" class="con-fader" min="0" max="1.2" step="0.01" value="1">
+            </div>
+            <button id="mute-synth" class="st-btn mix-mute">MUTE</button>
+            <span class="con-ch-label">SYNTH</span>
+          </div>
+          <div class="con-ch">
+            <div class="con-strip">
+              <div class="con-meter" id="vu-drums"></div>
+              <input type="range" id="mix-drums" class="con-fader" min="0" max="1.2" step="0.01" value="1">
+            </div>
+            <button id="mute-drums" class="st-btn mix-mute">MUTE</button>
+            <span class="con-ch-label">DRUMS</span>
+          </div>
+          <div class="con-ch master">
+            <div class="con-strip">
+              <div class="con-meter" id="vu-master"></div>
+              <input type="range" id="mix-master" class="con-fader" min="0" max="1" step="0.01" value="0.85">
+            </div>
+            <span class="con-mute-spacer"></span>
+            <span class="con-ch-label">MASTER</span>
+          </div>
+        </div>
+      </section>
+      <section class="con-sc">
+        <div class="con-sec-title">SIDECHAIN <em>KICK &rarr; SYNTH BUS</em></div>
+        <div class="con-sc-body">
+          <div class="con-knobs">
+            <div class="con-knob" id="sck-depth">
+              <svg class="con-knob-svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#2b2b30" stroke="#55555a" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="#1e1e22"/><line class="con-knob-ind" x1="22" y1="22" x2="22" y2="6" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+              <span class="con-knob-val"></span>
+              <span class="con-knob-label">DEPTH</span>
+            </div>
+            <div class="con-knob" id="sck-attack">
+              <svg class="con-knob-svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#2b2b30" stroke="#55555a" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="#1e1e22"/><line class="con-knob-ind" x1="22" y1="22" x2="22" y2="6" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+              <span class="con-knob-val"></span>
+              <span class="con-knob-label">ATT</span>
+            </div>
+            <div class="con-knob" id="sck-hold">
+              <svg class="con-knob-svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#2b2b30" stroke="#55555a" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="#1e1e22"/><line class="con-knob-ind" x1="22" y1="22" x2="22" y2="6" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+              <span class="con-knob-val"></span>
+              <span class="con-knob-label">HOLD</span>
+            </div>
+            <div class="con-knob" id="sck-release">
+              <svg class="con-knob-svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#2b2b30" stroke="#55555a" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="#1e1e22"/><line class="con-knob-ind" x1="22" y1="22" x2="22" y2="6" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+              <span class="con-knob-val"></span>
+              <span class="con-knob-label">REL</span>
+            </div>
+          </div>
+          <div class="con-display">
+            <canvas id="sc-env" width="440" height="150"></canvas>
+          </div>
+          <div class="con-gr">
+            <div class="con-gr-well" id="gr-meter"></div>
+            <span class="con-gr-label">GR</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
 </div>
 
 <div class="studio-section-label">XR-09 RHYTHM COMPOSER</div>
@@ -1970,15 +2106,61 @@ const Studio = (() => {
     hookChannel('mix-drums',  'mute-drums', 'drums',  'muteDrums');
     hookChannel('mix-master', null,         'master', null);
 
-    const hookSc = (id, key) => {
-      const el = document.getElementById(id);
-      el.value = sc[key];   // JS stav je zdroj pravdy — brání form-state restore prohlížeče
-      el.addEventListener('input', () => { sc[key] = +el.value; });
+    // SIDECHAIN knoby + displej duck obálky (KOS-45)
+    const drawScEnv = () => {
+      const c = document.getElementById('sc-env');
+      const g = c.getContext('2d');
+      const W = c.width, H = c.height;
+      g.fillStyle = '#131315'; g.fillRect(0, 0, W, H);
+      g.strokeStyle = '#232326'; g.lineWidth = 1;
+      for (let i = 1; i < 5; i++) { const y = H * i / 5 + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+      for (let i = 1; i < 10; i++) { const x = W * i / 10 + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+      const total = sc.attack + sc.hold + sc.release;
+      const lead = total * 0.18;
+      const x = t => t / (total + lead * 2) * W;
+      const yTop = H * 0.14;
+      const yBot = yTop + H * 0.72 * sc.depth;
+      const px = [0, x(lead), x(lead + sc.attack), x(lead + sc.attack + sc.hold), x(lead + sc.attack + sc.hold + sc.release), W];
+      g.globalAlpha = 0.13; g.fillStyle = '#f07820';
+      g.beginPath();
+      g.moveTo(px[1], yTop); g.lineTo(px[2], yBot); g.lineTo(px[3], yBot); g.lineTo(px[4], yTop);
+      g.closePath(); g.fill();
+      g.globalAlpha = 1;
+      g.strokeStyle = '#f07820'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(px[0], yTop); g.lineTo(px[1], yTop); g.lineTo(px[2], yBot); g.lineTo(px[3], yBot); g.lineTo(px[4], yTop); g.lineTo(px[5], yTop);
+      g.stroke();
     };
-    hookSc('sc-depth',   'depth');
-    hookSc('sc-attack',  'attack');
-    hookSc('sc-hold',    'hold');
-    hookSc('sc-release', 'release');
+    const hookKnob = (id, key, min, max, fmt) => {
+      const root = document.getElementById(id);
+      const ind = root.querySelector('.con-knob-ind');
+      const val = root.querySelector('.con-knob-val');
+      const paint = () => {   // JS stav je zdroj pravdy (žádný input → žádný form-state restore)
+        ind.setAttribute('transform', `rotate(${-135 + (sc[key] - min) / (max - min) * 270} 22 22)`);
+        val.textContent = fmt(sc[key]);
+      };
+      let drag = null;
+      root.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        root.setPointerCapture(e.pointerId);
+        drag = { y: e.clientY, v: sc[key] };
+      });
+      root.addEventListener('pointermove', e => {
+        if (!drag) return;
+        sc[key] = Math.min(max, Math.max(min, drag.v + (drag.y - e.clientY) / 130 * (max - min)));
+        paint(); drawScEnv();
+      });
+      const end = () => { drag = null; };
+      root.addEventListener('pointerup', end);
+      root.addEventListener('pointercancel', end);
+      paint();
+    };
+    const fmtMs = v => Math.round(v * 1000) + ' ms';
+    hookKnob('sck-depth',   'depth',   0,     1,    v => Math.round(v * 100) + ' %');
+    hookKnob('sck-attack',  'attack',  0.001, 0.05, fmtMs);
+    hookKnob('sck-hold',    'hold',    0,     0.2,  fmtMs);
+    hookKnob('sck-release', 'release', 0.02,  0.6,  fmtMs);
+    drawScEnv();
   }
 
   return { getCtx, bus, duckAt, notifyTransport, notifyTempo, init };

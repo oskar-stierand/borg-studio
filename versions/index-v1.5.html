@@ -1,0 +1,5151 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BORG STUDIO</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ================= BORG STUDIO — shell ================= */
+body {
+  margin: 0;
+  background: #111;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+#studio-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 10px 22px;
+  background: linear-gradient(180deg, #29292d 0%, #1b1b1e 100%);
+  border-bottom: 2px solid #000;
+  box-shadow: 0 3px 14px rgba(0,0,0,.65);
+  font-family: 'Share Tech Mono', monospace;
+}
+#studio-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: 3px;
+  color: #f0ede0;
+  margin-right: 6px;
+}
+#studio-logo span { color: #f07820; }
+.st-btn {
+  background: #2d2d32;
+  border: 1px solid #55555a;
+  border-radius: 3px;
+  color: #d8d5c8;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  padding: 6px 14px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.st-btn:hover { border-color: #8a8a90; }
+#studio-play { min-width: 92px; }
+#studio-play.on {
+  background: #f07820;
+  border-color: #f07820;
+  color: #141210;
+  box-shadow: 0 0 12px rgba(240,120,32,.55);
+}
+#studio-tempo { display: flex; align-items: center; gap: 8px; }
+#studio-tempo .st-btn { padding: 6px 10px; }
+#studio-bpm {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f07820;
+  min-width: 58px;
+  text-align: center;
+  background: #171512;
+  border: 1px solid #3a3a3e;
+  border-radius: 3px;
+  padding: 3px 8px;
+}
+.bpm-label { font-size: 11px; color: #8a877c; letter-spacing: 1px; }
+#studio-sync.on {
+  background: #253a1e;
+  border-color: #7fdc66;
+  color: #a5e88f;
+  box-shadow: 0 0 8px rgba(127,220,102,.35);
+}
+/* ── CX-4 CONSOLE (KOS-45) ─────────────────────── */
+#console {
+  display: flex;
+  justify-content: center;
+  padding: 14px 20px 6px;
+  font-family: 'Share Tech Mono', monospace;
+}
+.con-chassis {
+  background: linear-gradient(180deg, #2a2a2e 0%, #1d1d21 8%, #1a1a1e 100%);
+  border: 2px solid #0a0a0a;
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  padding: 14px 26px 20px;
+  min-width: 760px;
+}
+.con-header {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  border-bottom: 1px solid #3a3a3e;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+.con-logo {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: #f0ede0;
+}
+.con-logo span { color: #f07820; }
+.con-sub { font-size: 10px; letter-spacing: 3px; color: #6a675e; }
+.con-body { display: flex; gap: 30px; align-items: stretch; }
+.con-sec-title {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #8a877c;
+  margin-bottom: 10px;
+}
+.con-sec-title em { font-style: normal; color: #5a574e; letter-spacing: 1px; margin-left: 8px; }
+.con-mixer { padding-right: 30px; border-right: 1px solid #3a3a3e; }
+.con-channels { display: flex; gap: 22px; }
+.con-ch { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.con-strip { display: flex; align-items: stretch; gap: 6px; }
+.con-meter {
+  width: 12px;
+  height: 130px;
+  background: #121214;
+  border: 1px solid #333338;
+  border-radius: 2px;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.7);
+}
+.con-fader {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 30px;
+  height: 130px;
+  background: linear-gradient(90deg, transparent 13px, #101012 13px, #101012 17px, transparent 17px);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.con-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 30px;
+  height: 16px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #4a4a50 0%, #2d2d32 45%, #1e1e22 50%, #2d2d32 55%, #3c3c42 100%);
+  border: 1px solid #77777d;
+  box-shadow: inset 0 0 0 1px #1c1c1f, 0 2px 5px rgba(0,0,0,.6);
+}
+.con-ch-label { font-size: 10px; letter-spacing: 2px; color: #8a877c; }
+.con-ch.master .con-ch-label { color: #f07820; }
+.con-mute-spacer { height: 22px; }
+.mix-mute { padding: 4px 10px; font-size: 10px; letter-spacing: 1px; }
+.con-sc { display: flex; flex-direction: column; }
+.con-sc-body { display: flex; gap: 18px; align-items: stretch; flex: 1; }
+.con-knobs {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 10px 18px;
+  align-content: center;
+}
+.con-knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: ns-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.con-knob-val {
+  font-size: 11px;
+  color: #f0ede0;
+  background: #131315;
+  border: 1px solid #333338;
+  border-radius: 2px;
+  padding: 1px 6px;
+  min-width: 52px;
+  text-align: center;
+}
+.con-knob-label { font-size: 9px; letter-spacing: 2px; color: #6a675e; }
+.con-display {
+  background: #131315;
+  border: 1px solid #333338;
+  border-radius: 3px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.7);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+}
+#sc-env { display: block; width: 440px; height: 150px; }
+.con-gr { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.con-gr-well {
+  width: 14px;
+  flex: 1;
+  background: #121214;
+  border: 1px solid #333338;
+  border-radius: 2px;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.7);
+}
+.con-gr-label { font-size: 9px; letter-spacing: 2px; color: #6a675e; }
+.mix-mute.on {
+  background: #5c1f1a;
+  border-color: #d23a2a;
+  color: #f0a49b;
+  box-shadow: 0 0 8px rgba(210,58,42,.4);
+}
+.studio-section-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: #55524a;
+  text-align: center;
+  padding: 18px 0 0;
+}
+
+/* ================= BORG XS-20 (scoped #xs20-app) ================= */
+
+:root {
+  /* MS-20 authentic palette */
+  --ms-body:     #2b2b2b;       /* dark charcoal chassis */
+  --ms-panel:    #1e1e1e;       /* slightly darker panel areas */
+  --ms-cream:    #e8ddc8;       /* cream/ivory labels */
+  --ms-cream2:   #c8bea8;       /* dimmer label colour */
+  --ms-orange:   #e06010;       /* classic Korg orange */
+  --ms-orange2:  #f07820;       /* brighter orange accent */
+  --ms-yellow:   #d8a820;       /* yellow accent */
+  --ms-red:      #c01808;
+  --ms-green:    #208030;
+  --ms-green2:   #30b040;
+  --ms-silver:   #888880;       /* metal hardware */
+  --ms-silver2:  #aaa898;
+  --ms-screwbg:  #404040;
+
+  --knob-body:   #303030;
+  --knob-ring:   #585850;
+  --knob-dot:    #f07820;
+  --knob-shadow: rgba(0,0,0,0.9);
+
+  --key-white:   #f0ece0;
+  --key-black:   #1a1a14;
+  --key-pressed-w: #e0a830;
+  --key-pressed-b: #b06010;
+}
+
+
+#xs20-app, #xs20-app *,
+#xs20-app *::before,
+#xs20-app *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+
+html { font-size: 14px; }
+
+
+#xs20-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 8px 48px;
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--ms-cream);
+}
+
+
+/* ── CHASSIS ─────────────────────────────────── */
+#xs20-app .chassis {
+  width: 100%;
+  max-width: 1360px;
+  background: var(--ms-body);
+  border-radius: 0;
+  border: 2px solid #404040;
+  border-left: none;
+  border-right: none;
+  box-shadow:
+    0 6px 0 #0a0a0a,
+    0 10px 40px rgba(0,0,0,0.95),
+    inset 0 1px 0 rgba(255,255,255,0.06);
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+}
+
+
+/* ── SYNTH FRAME (chassis + wood sides) ──────── */
+#xs20-app .synth-frame {
+  width: 100%;
+  max-width: 1440px;
+  display: flex;
+  align-items: stretch;
+  box-shadow:
+    0 0 0 1px #222,
+    0 8px 0 #080808,
+    0 14px 60px rgba(0,0,0,0.98);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+
+/* ── WOOD PANELS ─────────────────────────────── */
+#xs20-app .wood-panel {
+  flex-shrink: 0;
+  width: 36px;
+  /* height stretches to match chassis via align-items:stretch */
+  display: block;
+  cursor: default;
+}
+
+#xs20-app .wood-left { border-radius: 10px 0 0 10px; }
+
+#xs20-app .wood-right { border-radius: 0 10px 10px 0; }
+
+
+/* ── TOP NAMEPLATE ────────────────────────────── */
+#xs20-app .nameplate {
+  background: #1a1a1a;
+  border-bottom: 2px solid #555;
+  padding: 8px 18px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+
+#xs20-app .nameplate-brand {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(13px, 2.2vw, 20px);
+  letter-spacing: 6px;
+  color: var(--ms-cream);
+  text-shadow: 0 0 16px rgba(232,96,16,0.4);
+}
+
+
+#xs20-app .nameplate-model {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: clamp(9px, 1.4vw, 13px);
+  letter-spacing: 4px;
+  color: var(--ms-orange);
+}
+
+
+#xs20-app .nameplate-sub {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--ms-cream2);
+}
+
+
+#xs20-app .nameplate-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+
+#xs20-app .status-bar {
+  background: #0e0e0a;
+  border: 1px solid #2a2a20;
+  border-radius: 3px;
+  padding: 3px 10px;
+  font-family: 'VT323', monospace;
+  font-size: 13px;
+  color: var(--ms-green2);
+  text-shadow: 0 0 8px var(--ms-green);
+  letter-spacing: 2px;
+  width: 220px;              /* fixed — no layout jumps as messages change */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+
+/* MIDI LED */
+#xs20-app .midi-indicator {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 8px; color: #555; letter-spacing: 1px;
+}
+
+#xs20-app .midi-led {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #1a2a10; border: 1px solid #2a4018;
+  transition: all .08s;
+  box-shadow: none;
+}
+
+#xs20-app .midi-led.on { background: var(--ms-green2); box-shadow: 0 0 8px var(--ms-green); }
+
+
+/* ── MAIN PANEL GRID ──────────────────────────── */
+#xs20-app .main-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.1fr 1fr 1fr;
+  gap: 2px;
+  background: #111;
+  padding: 2px;
+}
+
+
+@media (max-width: 900px) {
+
+  #xs20-app .main-panel { grid-template-columns: 1fr 1fr 1fr; }
+
+}
+
+@media (max-width: 580px) {
+
+  #xs20-app .main-panel { grid-template-columns: 1fr 1fr; }
+
+}
+
+@media (max-width: 360px) {
+
+  #xs20-app .main-panel { grid-template-columns: 1fr; }
+
+}
+
+
+/* individual section block */
+#xs20-app .section {
+  background: var(--ms-body);
+  padding: 10px 8px 8px;
+  position: relative;
+}
+
+
+/* coloured top stripe — MS-20 uses thick printed borders */
+#xs20-app .section::before {
+  content: '';
+  display: block;
+  height: 3px;
+  border-radius: 1px;
+  margin-bottom: 7px;
+}
+
+#xs20-app .section.stripe-orange::before { background: var(--ms-orange); }
+
+#xs20-app .section.stripe-yellow::before { background: var(--ms-yellow); }
+
+#xs20-app .section.stripe-cream::before { background: var(--ms-cream2); }
+
+#xs20-app .section.stripe-red::before { background: var(--ms-red); }
+
+#xs20-app .section.stripe-green::before { background: var(--ms-green2); }
+
+
+#xs20-app .sec-title {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 8px;
+  letter-spacing: 3px;
+  color: var(--ms-cream2);
+  text-align: center;
+  margin-bottom: 8px;
+  white-space: nowrap;
+}
+
+
+/* ── KNOB ─────────────────────────────────────── */
+#xs20-app .knob-group {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+}
+
+#xs20-app .knob-svg {
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.9));
+  transition: filter .1s;
+}
+
+#xs20-app .knob-svg:hover {
+  filter: drop-shadow(0 3px 8px rgba(240,120,32,.5));
+}
+
+#xs20-app .knob-label {
+  font-size: 7.5px;
+  color: var(--ms-cream2);
+  text-align: center;
+  letter-spacing: .5px;
+  max-width: 52px;
+  white-space: nowrap;
+}
+
+
+#xs20-app .knob-row {
+  display: flex; justify-content: space-around;
+  align-items: flex-end; flex-wrap: wrap; gap: 6px;
+}
+
+
+/* ── ADSR FADERS (EG panel) ──────────────────── */
+#xs20-app .fader-group {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+}
+
+#xs20-app .fader {
+  --accent: #f07820;              /* EG1 orange */
+  position: relative;
+  width: 20px; height: 64px;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+#xs20-app .fader.eg2 { --accent: #d8a820; }
+ /* EG2 amber */
+
+/* recessed slot (machined slit in the panel) */
+#xs20-app .fader-slot {
+  position: absolute; left: 50%; top: 2px; bottom: 2px;
+  width: 5px; transform: translateX(-50%);
+  background: linear-gradient(180deg, #0a0908, #16130f 30%, #16130f 70%, #0a0908);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 3px rgba(0,0,0,.9),
+    inset 0 -1px 1px rgba(0,0,0,.6),
+    0 1px 0 rgba(255,255,255,.05);
+  overflow: hidden;
+}
+
+/* value fill below the cap */
+#xs20-app .fader-fill {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 0%;
+  background: var(--accent);
+  opacity: .5;
+  box-shadow: 0 0 6px var(--accent);
+}
+
+/* side tick marks */
+#xs20-app .fader::before,
+#xs20-app .fader::after {
+  content: '';
+  position: absolute; top: 4px; bottom: 4px;
+  width: 3px;
+  background: repeating-linear-gradient(180deg,
+    rgba(255,255,255,.13) 0 1px, transparent 1px 11.2px);
+  pointer-events: none;
+}
+
+#xs20-app .fader::before { left: 0; }
+
+#xs20-app .fader::after { right: 0; }
+
+
+/* ivory cap — matches the keyboard ivories */
+#xs20-app .fader-cap {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: 2px;                    /* positioned by JS */
+  width: 18px; height: 13px;
+  border-radius: 3px;
+  background: linear-gradient(180deg,
+    #fffef8 0%, #f7f2e2 35%, #e8e0c8 60%, #d8cead 100%);
+  box-shadow:
+    0 2px 4px rgba(0,0,0,.75),
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -2px 3px rgba(120,100,60,.35);
+  pointer-events: none;
+}
+
+/* grip groove across the cap */
+#xs20-app .fader-cap::after {
+  content: '';
+  position: absolute; left: 3px; right: 3px; top: 50%;
+  height: 2px; transform: translateY(-50%);
+  background: linear-gradient(180deg, rgba(90,75,45,.55), rgba(255,255,255,.5));
+  border-radius: 1px;
+}
+
+#xs20-app .fader:hover .fader-cap {
+  box-shadow:
+    0 2px 6px rgba(0,0,0,.8),
+    0 0 8px rgba(240,120,32,.35),
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -2px 3px rgba(120,100,60,.35);
+}
+
+
+/* ── PATCH JACKS & CABLES (KOS-17) ───────────── */
+#xs20-app .jack {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #8a8a80, #55554d 45%, #2a2a24 72%);
+  box-shadow:
+    0 1px 2px rgba(0,0,0,.8),
+    inset 0 1px 1px rgba(255,255,255,.25);
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+}
+
+#xs20-app .jack::after {          /* the hole */
+  content: '';
+  position: absolute; inset: 5px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #1c1c18, #000);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.95);
+}
+
+#xs20-app .jack.hot {             /* highlighted drop target */
+  box-shadow:
+    0 0 10px rgba(240,120,32,.85),
+    0 1px 2px rgba(0,0,0,.8),
+    inset 0 1px 1px rgba(255,255,255,.25);
+}
+
+#xs20-app .jack-lbl {
+  font-size: 6.5px; color: #777; letter-spacing: 1px;
+  font-family: 'Share Tech Mono', monospace;
+  text-transform: uppercase; text-align: center;
+}
+
+#xs20-app #patchCanvas {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+
+
+/* ── ARPEGGIATOR PANEL (KOS-16) ──────────────── */
+#xs20-app .arp-panel {
+  display: flex; flex-direction: column; gap: 6px;
+  justify-content: center;
+  padding: 8px 10px;
+  background: #1b1b17;
+  border: 1px solid #333;
+  border-radius: 6px;
+  flex-shrink: 0;
+  align-self: stretch;
+}
+
+#xs20-app .arp-title {
+  font-size: 7px; color: #777; letter-spacing: 2px;
+  font-family: 'Share Tech Mono', monospace;
+  text-align: center;
+}
+
+#xs20-app .arp-row { display: flex; gap: 4px; align-items: center; justify-content: center; }
+
+#xs20-app .arp-btn {
+  padding: 3px 7px; background: #222; border: 1px solid #444;
+  border-radius: 3px; color: var(--ms-cream2);
+  font-family: 'Share Tech Mono', monospace; font-size: 8px;
+  cursor: pointer; transition: all .12s;
+}
+
+#xs20-app .arp-btn:hover { border-color: var(--ms-orange); color: var(--ms-orange); }
+
+#xs20-app .arp-btn.active { background: var(--ms-orange); color: #181410; border-color: var(--ms-orange); }
+
+
+/* ── WAVE SELECTOR ────────────────────────────── */
+#xs20-app .wave-row {
+  display: flex; gap: 3px; justify-content: center;
+  margin-bottom: 7px;
+}
+
+#xs20-app .wave-btn {
+  width: 26px; height: 22px;
+  border: 1px solid #404038;
+  border-radius: 3px;
+  background: #181810;
+  cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  padding: 0; transition: all .12s;
+}
+
+#xs20-app .wave-btn:hover { border-color: var(--ms-orange); }
+
+#xs20-app .wave-btn.active {
+  background: rgba(224,96,16,.18);
+  border-color: var(--ms-orange);
+  box-shadow: 0 0 6px rgba(240,120,32,.4);
+}
+
+#xs20-app .wave-btn svg { pointer-events: none; }
+
+
+/* ── SWITCH / TOGGLE ──────────────────────────── */
+#xs20-app .sw-row { display: flex; gap: 2px; background: #111; border-radius: 3px; padding: 2px; border: 1px solid #333; }
+
+#xs20-app .sw-btn {
+  padding: 3px 7px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px; letter-spacing: 1px;
+  border: none; border-radius: 2px;
+  cursor: pointer; background: transparent; color: #555;
+  transition: all .12s;
+}
+
+#xs20-app .sw-btn.active { background: var(--ms-orange); color: #000; box-shadow: 0 0 6px rgba(240,120,32,.5); }
+
+
+/* ── ADSR sub-label ───────────────────────────── */
+#xs20-app .sub-label {
+  font-size: 7px; color: #666; text-align: center;
+  letter-spacing: 1px; margin-bottom: 4px;
+}
+
+
+/* ── PRESET BANK ──────────────────────────────── */
+#xs20-app .preset-strip {
+  background: #1a1a1a;
+  border-top: 2px solid #111;
+  border-bottom: 2px solid #111;
+  padding: 6px 12px;
+  display: flex; align-items: center;
+  gap: 8px; flex-wrap: wrap;
+}
+
+#xs20-app .preset-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 7px; letter-spacing: 3px;
+  color: #555;
+}
+
+#xs20-app .preset-btn {
+  width: 26px; height: 26px;
+  background: #222; border: 1px solid #444;
+  border-radius: 3px; color: var(--ms-cream2);
+  font-family: 'VT323', monospace; font-size: 15px;
+  cursor: pointer; transition: all .12s;
+  display: flex; align-items: center; justify-content: center;
+}
+
+#xs20-app .preset-btn:hover { border-color: var(--ms-orange); color: var(--ms-orange); }
+
+#xs20-app .preset-btn.active { background: rgba(224,96,16,.22); border-color: var(--ms-orange); color: var(--ms-orange); box-shadow: 0 0 6px rgba(240,120,32,.3); }
+
+#xs20-app .preset-btn.has-data { color: var(--ms-yellow); border-color: rgba(216,168,32,.4); }
+
+#xs20-app .preset-btn.factory { color: #7090b0; border-color: rgba(80,120,160,.3); }
+
+#xs20-app .preset-btn.factory:hover { color: #90b8e0; border-color: #5090c0; }
+
+#xs20-app .preset-sep { width: 1px; height: 20px; background: #333; margin: 0 2px; }
+
+
+#xs20-app .tool-btn {
+  padding: 3px 8px;
+  background: #222; border: 1px solid #444;
+  border-radius: 3px; color: var(--ms-cream2);
+  font-family: 'Share Tech Mono', monospace; font-size: 8px;
+  letter-spacing: 1px; cursor: pointer; transition: all .12s;
+}
+
+#xs20-app .tool-btn:hover { border-color: var(--ms-orange); color: var(--ms-orange); }
+
+
+/* ── KEYBOARD SECTION ─────────────────────────── */
+#xs20-app .keyboard-section {
+  background: #222;
+  border-top: 2px solid #111;
+  padding: 10px 10px 14px;
+}
+
+
+#xs20-app .keyboard-topbar {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px; flex-wrap: wrap; gap: 8px;
+}
+
+
+#xs20-app .keyboard-wrap {
+  /* position context for black keys */
+  position: relative;
+  display: flex;
+  align-items: flex-start;   /* ← TOP-ALIGNED */
+  height: 130px;
+  user-select: none;
+}
+
+
+/* ─── WHITE KEY ─── */
+#xs20-app .key-w {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(22px, 3.2vw, 36px);
+  height: 100%;
+  background: linear-gradient(180deg,
+    #cfcaba 0%, #e9e5d8 6%,
+    #f3efe4 30%, #f8f4ea 62%,
+    #ece7d8 88%, #d9d3c2 100%);
+  border-left:   1px solid #a89f88;
+  border-right:  1px solid #a89f88;
+  border-bottom: 1px solid #857c64;
+  border-radius: 0 0 4px 4px;
+  cursor: pointer;
+  z-index: 1;
+  transition: background .04s;
+  box-shadow:
+    inset 0 2px 1px rgba(255,255,255,.75),
+    inset 2px 0 3px -2px rgba(60,50,30,.35),
+    inset -2px 0 3px -2px rgba(60,50,30,.35),
+    inset 0 -7px 9px -4px rgba(70,58,36,.28),
+    0 5px 7px rgba(0,0,0,.5);
+}
+
+/* front edge — the visible vertical face at the key's tip */
+#xs20-app .key-w::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 6px;
+  background: linear-gradient(180deg, rgba(120,105,75,.30) 0%, rgba(245,240,228,.9) 30%, rgba(150,138,108,.55) 100%);
+  border-radius: 0 0 4px 4px;
+  pointer-events: none;
+}
+
+#xs20-app .key-w:hover {
+  background: linear-gradient(180deg,
+    #d6d1c2 0%, #f0ece0 6%,
+    #faf6ec 30%, #fefbf2 62%,
+    #f2eee0 88%, #e0dbc9 100%);
+}
+
+#xs20-app .key-w.on {
+  background: linear-gradient(180deg, #d89820 0%, #eab838 40%, #f0c34a 62%, #c07f14 100%) !important;
+  box-shadow:
+    inset 0 4px 8px rgba(90,50,0,.35),
+    inset 2px 0 3px -2px rgba(60,30,0,.4),
+    inset -2px 0 3px -2px rgba(60,30,0,.4),
+    0 2px 3px rgba(0,0,0,.5);
+  transform: translateY(2px);
+}
+
+#xs20-app .key-w.on::after { opacity: .45; }
+
+#xs20-app .key-w .note-lbl {
+  position: absolute; bottom: 5px;
+  left: 0; right: 0; text-align: center;
+  font-size: 7px; color: #888070;
+  pointer-events: none; user-select: none;
+}
+
+
+/* ─── BLACK KEY ─── */
+#xs20-app .key-b {
+  position: absolute;
+  top: 0;                    /* ← TOP ALIGNED */
+  z-index: 2;
+  /* width and height set via JS to stay proportional */
+  height: 60%;
+  background:
+    linear-gradient(90deg, rgba(70,68,58,.55) 0%, rgba(0,0,0,0) 12%, rgba(0,0,0,0) 82%, rgba(0,0,0,.65) 100%),
+    linear-gradient(180deg, #32322a 0%, #22221c 45%, #131310 78%, #0a0a08 100%);
+  border: 1px solid #3a3830;
+  border-top: none;
+  border-radius: 0 0 3px 3px;
+  cursor: pointer;
+  box-shadow:
+    inset 1px 0 1px rgba(255,255,255,.10),
+    inset -2px 0 4px rgba(0,0,0,.7),
+    3px 6px 9px rgba(0,0,0,.75);
+  transition: background .04s;
+}
+
+/* glossy lacquer top surface */
+#xs20-app .key-b::after {
+  content: '';
+  position: absolute; top: 2px; left: 2px; right: 3px;
+  height: 55%;
+  background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 45%, transparent 100%);
+  border-radius: 1px 1px 4px 4px;
+  pointer-events: none;
+}
+
+/* angled front face at the bottom of the key */
+#xs20-app .key-b::before {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 22%;
+  background: linear-gradient(180deg, rgba(90,88,76,.5) 0%, rgba(40,38,32,.85) 35%, rgba(8,8,6,.95) 100%);
+  border-radius: 0 0 3px 3px;
+  pointer-events: none;
+}
+
+#xs20-app .key-b:hover {
+  background:
+    linear-gradient(90deg, rgba(80,78,66,.55) 0%, rgba(0,0,0,0) 12%, rgba(0,0,0,0) 82%, rgba(0,0,0,.6) 100%),
+    linear-gradient(180deg, #3c3c32 0%, #2a2a22 45%, #1a1a14 78%, #101008 100%);
+}
+
+#xs20-app .key-b.on {
+  background: linear-gradient(180deg, #b85c14 0%, #8c4408 50%, #622c04 100%) !important;
+  box-shadow:
+    inset 1px 0 1px rgba(255,200,120,.2),
+    inset -1px 0 3px rgba(0,0,0,.6),
+    1px 3px 5px rgba(0,0,0,.8);
+  transform: translateY(2px);
+}
+
+
+/* ── MS-20 REALISTIC ROTARY WHEELS ─────────────── */
+/*
+   Rendered via Canvas — a rubber wheel rim seen edge-on through
+   a slot; grip ridges as full-width bars, foreshortened vertically.
+   Housing is a recessed slot with cast shadow & metal lip.
+*/
+#xs20-app .wheels {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  margin-right: 14px;
+  flex-shrink: 0;
+}
+
+#xs20-app .wheel-col {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 5px;
+}
+
+#xs20-app .wheel-lbl {
+  font-size: 7px; color: #777; letter-spacing: 2px;
+  text-transform: uppercase;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+
+/* Outer housing — metal surround */
+#xs20-app .wheel-housing {
+  position: relative;
+  width: 52px;
+  /* height set by canvas inside */
+  background: #1a1a16;
+  border-radius: 5px;
+  border: 2px solid #555;
+  box-shadow:
+    0 0 0 1px #222,
+    0 4px 12px rgba(0,0,0,.9),
+    inset 0 1px 0 rgba(255,255,255,.06),
+    inset 0 -1px 0 rgba(0,0,0,.5);
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  padding: 4px 3px;
+}
+
+
+/* Pitch = warm orange tint on the lip */
+#xs20-app .wheel-housing.pitch { border-color: #6a5030; }
+
+/* Mod = cool blue tint */
+#xs20-app .wheel-housing.mod { border-color: #303858; }
+
+
+/* The canvas fills the housing interior */
+#xs20-app .wheel-housing canvas {
+  display: block;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+
+/* Centre reference notch — engraved line on housing */
+#xs20-app .wheel-housing::after {
+  content: '';
+  position: absolute;
+  left: -2px; right: -2px;
+  top: 50%; transform: translateY(-50%);
+  height: 3px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,255,255,.04) 20%,
+    rgba(255,255,255,.12) 50%,
+    rgba(255,255,255,.04) 80%,
+    transparent 100%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+
+/* Octave control */
+#xs20-app .oct-btn {
+  padding: 3px 9px; background: #222; border: 1px solid #444;
+  border-radius: 3px; color: var(--ms-cream2);
+  font-family: 'Share Tech Mono', monospace; font-size: 9px;
+  cursor: pointer; transition: all .12s;
+}
+
+#xs20-app .oct-btn:hover { border-color: var(--ms-orange); color: var(--ms-orange); }
+
+#xs20-app .oct-display {
+  font-family: 'VT323', monospace; font-size: 16px;
+  color: var(--ms-orange); min-width: 38px; text-align: center;
+}
+
+
+/* ── MODALS / MENUS ───────────────────────────── */
+#xs20-app .toast {
+  position: fixed; bottom: 18px; left: 50%;
+  transform: translateX(-50%) translateY(50px);
+  background: rgba(26,18,8,.95); border: 1px solid var(--ms-orange);
+  color: var(--ms-cream); padding: 6px 16px;
+  border-radius: 5px; font-size: 11px; letter-spacing: 2px;
+  z-index: 9000; transition: transform .25s ease;
+  box-shadow: 0 4px 20px rgba(0,0,0,.8);
+}
+
+#xs20-app .toast.show { transform: translateX(-50%) translateY(0); }
+
+
+#xs20-app .ctx-menu {
+  display: none; position: fixed;
+  background: #1c1c14; border: 1px solid var(--ms-orange);
+  border-radius: 5px; padding: 4px; z-index: 8000;
+  box-shadow: 0 4px 20px rgba(0,0,0,.9);
+}
+
+#xs20-app .ctx-menu.show { display: block; }
+
+#xs20-app .ctx-item {
+  padding: 5px 12px; font-size: 9px; letter-spacing: 1px;
+  color: var(--ms-cream2); cursor: pointer; border-radius: 3px;
+  transition: all .1s;
+}
+
+#xs20-app .ctx-item:hover { background: rgba(224,96,16,.2); color: var(--ms-orange); }
+
+
+#xs20-app .modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.85); z-index: 7000;
+  align-items: center; justify-content: center;
+}
+
+#xs20-app .modal-bg.show { display: flex; }
+
+#xs20-app .modal {
+  background: #1c1c14; border: 1px solid var(--ms-orange);
+  border-radius: 7px; padding: 18px;
+  max-width: 480px; width: 90%;
+  box-shadow: 0 8px 40px rgba(0,0,0,.9);
+}
+
+#xs20-app .modal-title { font-family: 'Orbitron', sans-serif; font-size: 11px; color: var(--ms-orange); letter-spacing: 3px; margin-bottom: 10px; }
+
+#xs20-app .modal-url {
+  width: 100%; background: #0e0e0a; border: 1px solid #303028;
+  color: var(--ms-cream); padding: 7px; border-radius: 3px;
+  font-family: 'Share Tech Mono', monospace; font-size: 9px;
+  margin-bottom: 10px; word-break: break-all;
+  resize: none;
+}
+
+#xs20-app .modal-btns { display: flex; gap: 7px; justify-content: flex-end; }
+
+#xs20-app .modal-btn {
+  padding: 5px 14px; background: transparent; border: 1px solid var(--ms-orange);
+  color: var(--ms-orange); font-family: 'Share Tech Mono', monospace; font-size: 9px;
+  letter-spacing: 2px; border-radius: 3px; cursor: pointer; transition: all .12s;
+}
+
+#xs20-app .modal-btn:hover { background: rgba(224,96,16,.18); }
+
+#xs20-app .modal-btn.primary { background: var(--ms-orange); color: #000; }
+
+#xs20-app .modal-btn.primary:hover { background: var(--ms-orange2); }
+
+
+/* ── SVG DEFS HACK ────────────────────────────── */
+#xs20-app #svgDefs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+
+/* ================= BORG XR-09 (scoped #xr09-app) ================= */
+
+  #xr09-app, #xr09-app * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+
+
+  #xr09-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    padding: 24px;
+  }
+
+
+  /* ===== ŠASI ===== */
+  #xr09-app #machine {
+    width: 1080px;
+    background: linear-gradient(175deg, #dcd9d0 0%, #cdcac0 55%, #c2bfb4 100%);
+    border: 1px solid #706c60;
+    border-radius: 8px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5);
+    overflow: hidden;
+  }
+
+
+  /* ===== HORNÍ BRANDING ===== */
+  #xr09-app #header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    background: #17171a;
+    padding: 14px 22px 12px;
+    border-bottom: 3px solid #ff6a00;
+  }
+
+  #xr09-app #header .brand {
+    color: #ece8dc;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 3px;
+  }
+
+  #xr09-app #header .brand span { color: #ff6a00; }
+
+  #xr09-app #header .brand-sub {
+    color: #a5a29a;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+
+  /* ===== PANEL S MODULY ===== */
+  #xr09-app #panel,
+#xr09-app #panel2 {
+    display: flex;
+    gap: 14px;
+    padding: 18px 20px 14px;
+  }
+
+  #xr09-app #panel2 { padding-top: 0; }
+
+  #xr09-app .module.inst .module-body { gap: 12px; padding: 12px; }
+
+  #xr09-app .module.inst .knob { width: 44px; height: 44px; }
+
+  #xr09-app .module.inst .knob::after { height: 12px; top: 3px; }
+
+  #xr09-app .module {
+    background: rgba(255,255,255,.22);
+    border: 1px solid #8f8b7f;
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #xr09-app .module.grow { flex: 1; }
+
+  #xr09-app .module-label {
+    background: #1c1c1f;
+    color: #ded9cb;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 4px 10px;
+  }
+
+  #xr09-app .module-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 14px 16px;
+  }
+
+
+  /* ===== KNOBY ===== */
+  #xr09-app .knob-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #xr09-app .knob {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #454549, #202023 60%, #101012);
+    border: 1px solid #000;
+    box-shadow: 0 3px 6px rgba(0,0,0,.45), inset 0 1px 1px rgba(255,255,255,.18);
+    position: relative;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+
+  #xr09-app .knob::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 4px;
+    width: 3px;
+    height: 15px;
+    margin-left: -1.5px;
+    background: #ece8dc;
+    border-radius: 2px;
+  }
+
+  #xr09-app .knob-unit label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #35332c;
+    text-transform: uppercase;
+  }
+
+
+  /* ===== TRANSPORT ===== */
+  #xr09-app .transport { flex-direction: column; gap: 10px; }
+
+  #xr09-app .tbtn {
+    width: 96px;
+    padding: 9px 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #26241f;
+    background: linear-gradient(#f1eee5, #d8d5ca);
+    border: 1px solid #7d7a6e;
+    border-radius: 3px;
+    box-shadow: 0 2px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.7);
+    cursor: pointer;
+  }
+
+  #xr09-app .tbtn:active { transform: translateY(1px); box-shadow: 0 1px 1px rgba(0,0,0,.3); }
+
+  #xr09-app .led-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #4a1410;
+    border: 1px solid #2a0c08;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,.5);
+  }
+
+  #xr09-app .led-dot.on { background: #ff2e18; box-shadow: 0 0 10px rgba(255,46,24,.9); }
+
+
+  /* ===== PATTERN & PRESETY ===== */
+  #xr09-app .pattern-body { gap: 8px; }
+
+  #xr09-app .bank,
+#xr09-app #btn-copy {
+    height: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #26241f;
+    background: linear-gradient(#f1eee5, #d8d5ca);
+    border: 1px solid #7d7a6e;
+    border-radius: 3px;
+    box-shadow: 0 2px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.7);
+    cursor: pointer;
+  }
+
+  #xr09-app .bank { width: 30px; }
+
+  #xr09-app .bank.active { background: #ff6a00; color: #fff; border-color: #a34000; }
+
+  #xr09-app #btn-copy { padding: 0 10px; font-size: 10px; letter-spacing: 1px; }
+
+  #xr09-app #btn-copy.armed { background: #ffb060; }
+
+  #xr09-app #preset-select {
+    background: #1c1c1f;
+    color: #ded9cb;
+    border: 1px solid #000;
+    border-radius: 3px;
+    font-size: 11px;
+    padding: 6px 8px;
+    cursor: pointer;
+  }
+
+
+  /* ===== TEMPO DISPLEJ ===== */
+  #xr09-app #tempo-display {
+    background: #120c0a;
+    color: #ff4a26;
+    font-family: "Courier New", monospace;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    padding: 6px 12px;
+    border-radius: 3px;
+    border: 1px solid #000;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.8);
+    text-shadow: 0 0 8px rgba(255,74,38,.7);
+    min-width: 84px;
+    text-align: center;
+  }
+
+
+  /* ===== SEQUENCER GRID ===== */
+  #xr09-app #steprow {
+    background: #1c1c1f;
+    padding: 16px 20px 18px;
+    border-top: 1px solid #8f8b7f;
+  }
+
+  #xr09-app #steprow .row-label {
+    color: #9c988c;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  #xr09-app #grid { display: flex; flex-direction: column; gap: 6px; }
+
+  #xr09-app .ruler,
+#xr09-app .track {
+    display: grid;
+    grid-template-columns: 96px repeat(16, 1fr);
+    gap: 6px;
+  }
+
+  #xr09-app .ruler .cell {
+    text-align: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: #9c988c;
+    padding: 2px 0 4px;
+    border-bottom: 3px solid var(--g);
+  }
+
+  #xr09-app .ruler .cell.playing { color: #ff9040; }
+
+  #xr09-app .track-label {
+    background: #2b2b2f;
+    color: #cfcabc;
+    border: 1px solid #4a4a50;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-align: left;
+    padding: 0 8px;
+    cursor: pointer;
+  }
+
+  #xr09-app .track-label:active { background: #3a3a40; color: #ffb060; }
+
+  #xr09-app .gstep {
+    height: 26px;
+    border-radius: 3px;
+    background: linear-gradient(#e6e3d6, #cfccc0);
+    border: 1px solid #55534a;
+    box-shadow: 0 1px 2px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.5);
+    cursor: pointer;
+    position: relative;
+    padding: 0;
+  }
+
+  #xr09-app .gstep::after {
+    content: '';
+    position: absolute;
+    inset: 6px 7px;
+    border-radius: 2px;
+    background: #4a1410;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,.6);
+  }
+
+  #xr09-app .gstep.active::after { background: #ff2e18; box-shadow: 0 0 8px rgba(255,46,24,.9); }
+
+  #xr09-app .gstep.playing { border-color: #ff6a00; box-shadow: 0 0 0 1px #ff6a00; }
+
+  #xr09-app .gstep.active.playing::after { background: #ffb060; box-shadow: 0 0 10px rgba(255,176,96,.95); }
+
+  #xr09-app .track-label.accent { color: #ffb060; cursor: default; }
+
+  #xr09-app .gstep.accent.active::after { background: #ff9a20; box-shadow: 0 0 8px rgba(255,154,32,.9); }
+
+
+  #xr09-app #footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 20px 10px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #6d6a5f;
+    text-transform: uppercase;
+  }
+
+
+</style>
+</head>
+<body>
+<header id="studio-bar">
+  <div id="studio-logo">BORG <span>STUDIO</span></div>
+  <button id="studio-play" class="st-btn">▶ RUN</button>
+  <div id="studio-tempo">
+    <button id="bpm-down" class="st-btn">−</button>
+    <div id="studio-bpm">120</div>
+    <button id="bpm-up" class="st-btn">+</button>
+    <span class="bpm-label">BPM</span>
+  </div>
+  <button id="studio-sync" class="st-btn on">ARP SYNC</button>
+</header>
+
+<div class="studio-section-label">XS-20 SYNTHESIZER</div>
+<div id="xs20-app">
+
+
+<!-- Shared SVG gradients -->
+<svg id="svgDefs" aria-hidden="true">
+  <defs>
+    <radialGradient id="kbody" cx="36%" cy="28%" r="72%">
+      <stop offset="0%"   stop-color="#5a5248"/>
+      <stop offset="35%"  stop-color="#403830"/>
+      <stop offset="75%"  stop-color="#262018"/>
+      <stop offset="100%" stop-color="#14100a"/>
+    </radialGradient>
+    <radialGradient id="kinner" cx="36%" cy="28%" r="72%">
+      <stop offset="0%"   stop-color="#443c32"/>
+      <stop offset="45%"  stop-color="#2e2820"/>
+      <stop offset="100%" stop-color="#100c06"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<div class="synth-frame">
+  <canvas class="wood-panel wood-left"  id="woodLeft"></canvas>
+  <div class="chassis">
+
+  <!-- ── NAMEPLATE ── -->
+  <div class="nameplate">
+    <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
+      <span class="nameplate-brand">BORG</span>
+      <span class="nameplate-model">XS-20</span>
+      <span class="nameplate-sub">SEMI-MODULAR SYNTHESIZER</span>
+    </div>
+    <div class="nameplate-right">
+      <div class="midi-indicator">
+        <div class="midi-led" id="midiLed"></div>
+        <span id="midiTxt">NO MIDI</span>
+      </div>
+      <div class="status-bar" id="statusBar">READY</div>
+      <div style="font-size:8px;color:#555;letter-spacing:1px;width:56px;text-align:right;" id="voiceTxt">0 VOICES</div>
+    </div>
+  </div>
+
+  <!-- ── MAIN PANEL ── -->
+  <div class="main-panel">
+
+    <!-- VCO 1 -->
+    <div class="section stripe-orange">
+      <div class="sec-title">VCO · 1</div>
+      <div class="wave-row" id="wv1"></div>
+      <div class="knob-row">
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="v1fr" data-param="vco1Freq"  data-min="-24" data-max="24"  data-def="0"   data-val="0"   width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="22" cy="22" r="7" fill="#181410" stroke="#282018" stroke-width="1"/><line id="v1fr-ind" x1="22" y1="22" x2="22" y2="7" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div class="knob-label">FREQ</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="v1fi" data-param="vco1Fine"  data-min="-100" data-max="100" data-def="0" data-val="0" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="17" cy="17" r="11" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="17" cy="17" r="5" fill="#181410"/><line id="v1fi-ind" x1="17" y1="17" x2="17" y2="5" stroke="#f07820" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">FINE</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="v1pw" data-param="vco1PW"    data-min="0" data-max="1" data-def="0.5" data-val="0.5" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="17" cy="17" r="11" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="17" cy="17" r="5" fill="#181410"/><line id="v1pw-ind" x1="17" y1="17" x2="17" y2="5" stroke="#f07820" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">P.WIDTH</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="v1lv" data-param="vco1Level" data-min="0" data-max="1" data-def="0.8" data-val="0.8" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="17" cy="17" r="11" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="17" cy="17" r="5" fill="#181410"/><line id="v1lv-ind" x1="17" y1="17" x2="17" y2="5" stroke="#f07820" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">LEVEL</div>
+        </div>
+        <div class="knob-group">
+          <div class="jack" id="jackPitchIn" data-jack="pitch"></div>
+          <div class="jack-lbl">PITCH 1+2</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VCO 2 -->
+    <div class="section stripe-orange">
+      <div class="sec-title">VCO · 2</div>
+      <div class="wave-row" id="wv2"></div>
+      <div class="knob-row">
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="v2fr" data-param="vco2Freq"  data-min="-24" data-max="24" data-def="0" data-val="0" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="22" cy="22" r="7" fill="#181410"/><line id="v2fr-ind" x1="22" y1="22" x2="22" y2="7" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div class="knob-label">FREQ</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="v2fi" data-param="vco2Fine"  data-min="-100" data-max="100" data-def="0" data-val="0" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="17" cy="17" r="11" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="17" cy="17" r="5" fill="#181410"/><line id="v2fi-ind" x1="17" y1="17" x2="17" y2="5" stroke="#f07820" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">FINE</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="v2pw" data-param="vco2PW"    data-min="0" data-max="1" data-def="0.5" data-val="0.5" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="17" cy="17" r="11" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="17" cy="17" r="5" fill="#181410"/><line id="v2pw-ind" x1="17" y1="17" x2="17" y2="5" stroke="#f07820" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">P.WIDTH</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="v2lv" data-param="vco2Level" data-min="0" data-max="1" data-def="0.5" data-val="0.5" width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="17" cy="17" r="11" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="17" cy="17" r="5" fill="#181410"/><line id="v2lv-ind" x1="17" y1="17" x2="17" y2="5" stroke="#f07820" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">LEVEL</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VCF -->
+    <div class="section stripe-yellow">
+      <div class="sec-title">VCF · HPF &amp; LPF</div>
+      <div class="knob-row">
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="hpf" data-param="hpfCutoff" data-min="20" data-max="8000" data-def="20" data-val="20" data-scale="log" width="50" height="50" viewBox="0 0 50 50"><circle cx="25" cy="25" r="22" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="25" cy="25" r="18" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="25" cy="25" r="9" fill="#181410"/><line id="hpf-ind" x1="25" y1="25" x2="25" y2="7" stroke="#d8a820" stroke-width="3" stroke-linecap="round"/></svg>
+          <div class="knob-label">HPF CUTOFF</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="lpf" data-param="lpfCutoff" data-min="200" data-max="18000" data-def="8000" data-val="8000" data-scale="log" width="50" height="50" viewBox="0 0 50 50"><circle cx="25" cy="25" r="22" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="25" cy="25" r="18" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="25" cy="25" r="9" fill="#181410"/><line id="lpf-ind" x1="25" y1="25" x2="25" y2="7" stroke="#d8a820" stroke-width="3" stroke-linecap="round"/></svg>
+          <div class="knob-label">LPF CUTOFF</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="res" data-param="resonance"  data-min="0" data-max="25" data-def="0" data-val="0" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="22" cy="22" r="7" fill="#181410"/><line id="res-ind" x1="22" y1="22" x2="22" y2="7" stroke="#d8a820" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div class="knob-label">RESONANCE</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="fea" data-param="filterEnvAmt" data-min="-1" data-max="1" data-def="0.3" data-val="0.3" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="url(#kinner)" stroke="#383028" stroke-width="1"/><circle cx="22" cy="22" r="7" fill="#181410"/><line id="fea-ind" x1="22" y1="22" x2="22" y2="7" stroke="#d8a820" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div class="knob-label">ENV AMT</div>
+        </div>
+        <div class="knob-group">
+          <div class="jack" id="jackFilterIn" data-jack="filter"></div>
+          <div class="jack-lbl">FILTER IN</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EG -->
+    <div class="section stripe-cream">
+      <div class="sec-title">EG · 1 &amp; 2</div>
+      <div style="display:flex;gap:4px;">
+        <div style="flex:1;">
+          <div class="sub-label">EG1 FILTER</div>
+          <div class="knob-row">
+            <div class="fader-group"><div class="fader eg1" data-id="e1a" data-param="eg1Attack"  data-min="0.001" data-max="3" data-def="0.01" data-val="0.01" data-scale="log"><div class="fader-slot"><div class="fader-fill" id="e1a-fill"></div></div><div class="fader-cap" id="e1a-cap"></div></div><div class="knob-label">A</div></div>
+            <div class="fader-group"><div class="fader eg1" data-id="e1d" data-param="eg1Decay"   data-min="0.01" data-max="3" data-def="0.3" data-val="0.3" data-scale="log"><div class="fader-slot"><div class="fader-fill" id="e1d-fill"></div></div><div class="fader-cap" id="e1d-cap"></div></div><div class="knob-label">D</div></div>
+            <div class="fader-group"><div class="fader eg1" data-id="e1s" data-param="eg1Sustain" data-min="0" data-max="1" data-def="0.5" data-val="0.5"><div class="fader-slot"><div class="fader-fill" id="e1s-fill"></div></div><div class="fader-cap" id="e1s-cap"></div></div><div class="knob-label">S</div></div>
+            <div class="fader-group"><div class="fader eg1" data-id="e1r" data-param="eg1Release" data-min="0.01" data-max="5" data-def="0.5" data-val="0.5" data-scale="log"><div class="fader-slot"><div class="fader-fill" id="e1r-fill"></div></div><div class="fader-cap" id="e1r-cap"></div></div><div class="knob-label">R</div></div>
+          </div>
+        </div>
+        <div style="width:1px;background:#303028;"></div>
+        <div style="flex:1;">
+          <div class="sub-label">EG2 AMP</div>
+          <div class="knob-row">
+            <div class="fader-group"><div class="fader eg2" data-id="e2a" data-param="eg2Attack"  data-min="0.001" data-max="3" data-def="0.005" data-val="0.005" data-scale="log"><div class="fader-slot"><div class="fader-fill" id="e2a-fill"></div></div><div class="fader-cap" id="e2a-cap"></div></div><div class="knob-label">A</div></div>
+            <div class="fader-group"><div class="fader eg2" data-id="e2d" data-param="eg2Decay"   data-min="0.01" data-max="3" data-def="0.2" data-val="0.2" data-scale="log"><div class="fader-slot"><div class="fader-fill" id="e2d-fill"></div></div><div class="fader-cap" id="e2d-cap"></div></div><div class="knob-label">D</div></div>
+            <div class="fader-group"><div class="fader eg2" data-id="e2s" data-param="eg2Sustain" data-min="0" data-max="1" data-def="0.7" data-val="0.7"><div class="fader-slot"><div class="fader-fill" id="e2s-fill"></div></div><div class="fader-cap" id="e2s-cap"></div></div><div class="knob-label">S</div></div>
+            <div class="fader-group"><div class="fader eg2" data-id="e2r" data-param="eg2Release" data-min="0.01" data-max="5" data-def="0.3" data-val="0.3" data-scale="log"><div class="fader-slot"><div class="fader-fill" id="e2r-fill"></div></div><div class="fader-cap" id="e2r-cap"></div></div><div class="knob-label">R</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LFO + FX -->
+    <div class="section stripe-green">
+      <div class="sec-title">MG · LFO &amp; FX</div>
+      <div class="wave-row" id="wvL"></div>
+      <div class="knob-row" style="margin-bottom:6px;">
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="lfr" data-param="lfoRate"   data-min="0.1" data-max="20" data-def="2" data-val="2" data-scale="log" width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="16" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="19" cy="19" r="13" fill="url(#kinner)"/><circle cx="19" cy="19" r="6" fill="#181410"/><line id="lfr-ind" x1="19" y1="19" x2="19" y2="5" stroke="#30b040" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div class="knob-label">RATE</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="lfp" data-param="lfoPitch"  data-min="0" data-max="1" data-def="0" data-val="0" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="16" cy="16" r="10" fill="url(#kinner)"/><circle cx="16" cy="16" r="5" fill="#181410"/><line id="lfp-ind" x1="16" y1="16" x2="16" y2="5" stroke="#30b040" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">→PITCH</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="lff" data-param="lfoFilter" data-min="0" data-max="1" data-def="0" data-val="0" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="16" cy="16" r="10" fill="url(#kinner)"/><circle cx="16" cy="16" r="5" fill="#181410"/><line id="lff-ind" x1="16" y1="16" x2="16" y2="5" stroke="#30b040" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">→FILTER</div>
+        </div>
+        <div class="knob-group">
+          <div class="jack" id="jackMgOut" data-jack="mgout"></div>
+          <div class="jack-lbl">LFO OUT</div>
+        </div>
+      </div>
+      <div style="width:100%;height:1px;background:#303028;margin:4px 0 6px;"></div>
+      <div class="knob-row">
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="rev" data-param="reverbMix"  data-min="0" data-max="1" data-def="0.1" data-val="0.1" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="16" cy="16" r="10" fill="url(#kinner)"/><circle cx="16" cy="16" r="5" fill="#181410"/><line id="rev-ind" x1="16" y1="16" x2="16" y2="5" stroke="#d8a820" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">REVERB</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="dly" data-param="delayMix"   data-min="0" data-max="1" data-def="0" data-val="0" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="16" cy="16" r="10" fill="url(#kinner)"/><circle cx="16" cy="16" r="5" fill="#181410"/><line id="dly-ind" x1="16" y1="16" x2="16" y2="5" stroke="#d8a820" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">DELAY</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="cho" data-param="chorusMix"  data-min="0" data-max="1" data-def="0" data-val="0" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="16" cy="16" r="10" fill="url(#kinner)"/><circle cx="16" cy="16" r="5" fill="#181410"/><line id="cho-ind" x1="16" y1="16" x2="16" y2="5" stroke="#d8a820" stroke-width="2" stroke-linecap="round"/></svg>
+          <div class="knob-label">CHORUS</div>
+        </div>
+        <div class="knob-group">
+          <svg class="knob-svg" data-id="mst" data-param="masterVol"  data-min="0" data-max="1" data-def="0.75" data-val="0.75" width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="16" fill="url(#kbody)" stroke="#f07820" stroke-width="1.5"/><circle cx="19" cy="19" r="13" fill="url(#kinner)"/><circle cx="19" cy="19" r="6" fill="#181410"/><line id="mst-ind" x1="19" y1="19" x2="19" y2="5" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div class="knob-label">MASTER</div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /main-panel -->
+
+  <!-- ── PRESET STRIP ── -->
+  <div class="preset-strip">
+    <span class="preset-label">PRESETS</span>
+    <div id="presetBank" style="display:flex;gap:3px;"></div>
+    <div class="preset-sep"></div>
+    <button class="tool-btn" id="btnSave">SAVE</button>
+    <button class="tool-btn" id="btnExport">EXPORT</button>
+    <button class="tool-btn" id="btnImport">IMPORT</button>
+    <button class="tool-btn" id="btnShare">SHARE URL</button>
+    <input type="file" id="fileIn" accept=".json" style="display:none">
+    <div class="preset-sep"></div>
+    <!-- Voice mode badge -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+      <div style="font-size:7px;color:#888;letter-spacing:1px;white-space:nowrap;">VOICE MODE</div>
+      <div style="font-size:7px;color:#c87030;letter-spacing:1.5px;padding:3px 7px;border:1px solid #604030;border-radius:3px;background:#1a1208;white-space:nowrap;">8× ANALOG</div>
+    </div>
+    <!-- Glide -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+      <div style="font-size:7px;color:#555;letter-spacing:1px;">GLIDE</div>
+      <svg class="knob-svg" data-id="gli" data-param="glide" data-min="0" data-max="0.5" data-def="0" data-val="0" width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="13" cy="13" r="8" fill="url(#kinner)"/><circle cx="13" cy="13" r="4" fill="#181410"/><line id="gli-ind" x1="13" y1="13" x2="13" y2="4" stroke="#f07820" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <!-- ── KEYBOARD ── -->
+  <div class="keyboard-section">
+
+    <!-- top bar: oct controls only -->
+    <div class="keyboard-topbar">
+      <div style="font-size:8px;color:#404038;letter-spacing:1px;">KEYS: A–K = C–C &nbsp; Z/X = OCT ▼▲</div>
+      <div style="display:flex;align-items:center;gap:7px;">
+        <button class="oct-btn" id="btnOctDn">▼ OCT</button>
+        <div class="oct-display" id="octDisp">C3</div>
+        <button class="oct-btn" id="btnOctUp">OCT ▲</button>
+      </div>
+    </div>
+
+    <!-- wheels LEFT + keys RIGHT -->
+    <div style="display:flex;align-items:flex-end;gap:10px;">
+
+      <!-- ── ROTARY WHEELS (MS-20 realistic canvas) ── -->
+      <div class="wheels">
+        <div class="wheel-col">
+          <div class="wheel-housing pitch" id="pitchHousing"></div>
+          <div class="wheel-lbl">PITCH</div>
+        </div>
+        <div class="wheel-col">
+          <div class="wheel-housing mod" id="modHousing"></div>
+          <div class="wheel-lbl">MOD</div>
+        </div>
+      </div>
+
+      <!-- ── KEYS ── -->
+      <div class="keyboard-wrap" id="keysWrap" style="flex:1;"></div>
+
+      <!-- ── ARPEGGIATOR ── -->
+      <div class="arp-panel">
+        <div class="arp-title">ARPEGGIATOR</div>
+        <div class="arp-row">
+          <button class="arp-btn" id="arpPower">ON</button>
+          <button class="arp-btn" id="arpHold">HOLD</button>
+        </div>
+        <div class="arp-row" id="arpModes">
+          <button class="arp-btn" data-mode="up">UP</button>
+          <button class="arp-btn" data-mode="down">DN</button>
+          <button class="arp-btn" data-mode="updown">UD</button>
+          <button class="arp-btn" data-mode="random">RND</button>
+        </div>
+        <div class="arp-row">
+          <div class="arp-row" id="arpOcts">
+            <button class="arp-btn" data-oct="1">1</button>
+            <button class="arp-btn" data-oct="2">2</button>
+            <button class="arp-btn" data-oct="3">3</button>
+          </div>
+          <div class="knob-group">
+            <svg class="knob-svg" data-id="arate" data-param="arpRate" data-min="1" data-max="20" data-def="8" data-val="8" data-scale="log" width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="16" fill="url(#kbody)" stroke="#585850" stroke-width="1.5"/><circle cx="19" cy="19" r="13" fill="url(#kinner)"/><circle cx="19" cy="19" r="6" fill="#181410"/><line id="arate-ind" x1="19" y1="19" x2="19" y2="5" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+            <div class="knob-label">RATE</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /chassis -->
+  <canvas class="wood-panel wood-right" id="woodRight"></canvas>
+
+  <!-- patch cable overlay (fixed, full window) -->
+  <canvas id="patchCanvas"></canvas>
+</div><!-- /synth-frame -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Context menu for presets -->
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-item" id="ctxSave">SAVE TO SLOT</div>
+  <div class="ctx-item" id="ctxLoad">LOAD SLOT</div>
+  <div class="ctx-item" id="ctxClear">CLEAR SLOT</div>
+</div>
+
+<!-- Share modal -->
+<div class="modal-bg" id="shareModal">
+  <div class="modal">
+    <div class="modal-title">SHARE PATCH URL</div>
+    <textarea class="modal-url" id="shareUrl" rows="3" readonly></textarea>
+    <div class="modal-btns">
+      <button class="modal-btn" id="btnCloseModal">CLOSE</button>
+      <button class="modal-btn primary" id="btnCopyUrl">COPY</button>
+    </div>
+  </div>
+</div>
+
+
+</div>
+
+<div class="studio-section-label">CX-4 MIXING CONSOLE</div>
+<div id="console">
+  <div class="con-chassis">
+    <div class="con-header">
+      <span class="con-logo">BORG <span>CX-4</span></span>
+      <span class="con-sub">MIXING CONSOLE &middot; SIDECHAIN</span>
+    </div>
+    <div class="con-body">
+      <section class="con-mixer">
+        <div class="con-sec-title">MIXER</div>
+        <div class="con-channels">
+          <div class="con-ch">
+            <div class="con-strip">
+              <div class="con-meter" id="vu-synth"></div>
+              <input type="range" id="mix-synth" class="con-fader" min="0" max="1.2" step="0.01" value="1">
+            </div>
+            <button id="mute-synth" class="st-btn mix-mute">MUTE</button>
+            <span class="con-ch-label">SYNTH</span>
+          </div>
+          <div class="con-ch">
+            <div class="con-strip">
+              <div class="con-meter" id="vu-drums"></div>
+              <input type="range" id="mix-drums" class="con-fader" min="0" max="1.2" step="0.01" value="1">
+            </div>
+            <button id="mute-drums" class="st-btn mix-mute">MUTE</button>
+            <span class="con-ch-label">DRUMS</span>
+          </div>
+          <div class="con-ch master">
+            <div class="con-strip">
+              <div class="con-meter" id="vu-master"></div>
+              <input type="range" id="mix-master" class="con-fader" min="0" max="1" step="0.01" value="0.85">
+            </div>
+            <span class="con-mute-spacer"></span>
+            <span class="con-ch-label">MASTER</span>
+          </div>
+        </div>
+      </section>
+      <section class="con-sc">
+        <div class="con-sec-title">SIDECHAIN <em>KICK &rarr; SYNTH BUS</em></div>
+        <div class="con-sc-body">
+          <div class="con-knobs">
+            <div class="con-knob" id="sck-depth">
+              <svg class="con-knob-svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#2b2b30" stroke="#55555a" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="#1e1e22"/><line class="con-knob-ind" x1="22" y1="22" x2="22" y2="6" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+              <span class="con-knob-val"></span>
+              <span class="con-knob-label">DEPTH</span>
+            </div>
+            <div class="con-knob" id="sck-attack">
+              <svg class="con-knob-svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#2b2b30" stroke="#55555a" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="#1e1e22"/><line class="con-knob-ind" x1="22" y1="22" x2="22" y2="6" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+              <span class="con-knob-val"></span>
+              <span class="con-knob-label">ATT</span>
+            </div>
+            <div class="con-knob" id="sck-hold">
+              <svg class="con-knob-svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#2b2b30" stroke="#55555a" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="#1e1e22"/><line class="con-knob-ind" x1="22" y1="22" x2="22" y2="6" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+              <span class="con-knob-val"></span>
+              <span class="con-knob-label">HOLD</span>
+            </div>
+            <div class="con-knob" id="sck-release">
+              <svg class="con-knob-svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#2b2b30" stroke="#55555a" stroke-width="1.5"/><circle cx="22" cy="22" r="15" fill="#1e1e22"/><line class="con-knob-ind" x1="22" y1="22" x2="22" y2="6" stroke="#f07820" stroke-width="2.5" stroke-linecap="round"/></svg>
+              <span class="con-knob-val"></span>
+              <span class="con-knob-label">REL</span>
+            </div>
+          </div>
+          <div class="con-display">
+            <canvas id="sc-env" width="440" height="150"></canvas>
+          </div>
+          <div class="con-gr">
+            <div class="con-gr-well" id="gr-meter"></div>
+            <span class="con-gr-label">GR</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="studio-section-label">XR-09 RHYTHM COMPOSER</div>
+<div id="xr09-app">
+
+
+<div id="machine">
+  <div id="header">
+    <div class="brand">BORG <span>XR-09</span></div>
+    <div class="brand-sub">Rhythm Composer &middot; Computer Controlled</div>
+  </div>
+
+  <div id="panel">
+    <section class="module">
+      <div class="module-label">Transport</div>
+      <div class="module-body transport">
+        <button id="btn-start" class="tbtn">START</button>
+        <button id="btn-stop" class="tbtn">STOP</button>
+        <span id="run-led" class="led-dot"></span>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="module-label">Tempo</div>
+      <div class="module-body">
+        <div id="tempo-display">120</div>
+        <div class="knob-unit">
+          <div class="knob" data-param="tempo"></div>
+          <label>BPM</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="swing"></div>
+          <label>Swing</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="module-label">Pattern</div>
+      <div class="module-body pattern-body">
+        <button class="bank">A</button>
+        <button class="bank">B</button>
+        <button class="bank">C</button>
+        <button class="bank">D</button>
+        <button id="btn-copy">COPY</button>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="module-label">Presets</div>
+      <div class="module-body">
+        <select id="preset-select">
+          <option value="">&mdash; preset &mdash;</option>
+          <option value="house">House 4/4</option>
+          <option value="techno">Techno</option>
+          <option value="ukgarage">UK Garage</option>
+          <option value="breakbeat">Breakbeat</option>
+          <option value="boombap">Boom Bap</option>
+          <option value="dembow">Dembow</option>
+          <option value="jungle">Jungle (Amen)</option>
+          <option value="liquiddnb">Liquid DnB</option>
+          <option value="electro">Electro</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="module grow">
+      <div class="module-label">Master</div>
+      <div class="module-body">
+        <div class="knob-unit">
+          <div class="knob" data-param="masterVol"></div>
+          <label>Volume</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="compMix"></div>
+          <label>Comp</label>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="panel2">
+    <section class="module inst">
+      <div class="module-label">Bass Drum</div>
+      <div class="module-body">
+        <div class="knob-unit">
+          <div class="knob" data-param="kickTune"></div>
+          <label>Tune</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="kickDecay"></div>
+          <label>Decay</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="kickLevel"></div>
+          <label>Level</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="module inst">
+      <div class="module-label">Snare Drum</div>
+      <div class="module-body">
+        <div class="knob-unit">
+          <div class="knob" data-param="snareTune"></div>
+          <label>Tune</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="snareTone"></div>
+          <label>Tone</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="snareSnappy"></div>
+          <label>Snappy</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="snareDecay"></div>
+          <label>Decay</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="snareLevel"></div>
+          <label>Level</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="module inst">
+      <div class="module-label">Hand Clap</div>
+      <div class="module-body">
+        <div class="knob-unit">
+          <div class="knob" data-param="clapDecay"></div>
+          <label>Decay</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="clapLevel"></div>
+          <label>Level</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="module inst">
+      <div class="module-label">Hi-Hat</div>
+      <div class="module-body">
+        <div class="knob-unit">
+          <div class="knob" data-param="chhDecay"></div>
+          <label>CH Dec</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="ohhDecay"></div>
+          <label>OH Dec</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="hatLevel"></div>
+          <label>Level</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="module inst grow">
+      <div class="module-label">Toms</div>
+      <div class="module-body">
+        <div class="knob-unit">
+          <div class="knob" data-param="tomTune"></div>
+          <label>Tune</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="tomDecay"></div>
+          <label>Decay</label>
+        </div>
+        <div class="knob-unit">
+          <div class="knob" data-param="tomLevel"></div>
+          <label>Level</label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="steprow">
+    <div class="row-label">Pattern &mdash; 16 Steps &middot; klik na n&aacute;zev n&aacute;stroje = trig</div>
+    <div id="grid"></div>
+  </div>
+
+  <div id="footer">
+    <span>Borg Corporation</span>
+    <span>Model XR-09 &middot; Made with Web Audio</span>
+  </div>
+</div>
+
+
+</div>
+
+<script>
+// ============================================================
+// STUDIO — sdílený AudioContext + transport (master clock)
+// ============================================================
+const Studio = (() => {
+  let ctx = null;
+  const st = { bpm: 120, playing: false, arpSync: true };
+
+  function getCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  // ---- MIXER: synth/drums bus → master → limiter → destination ----
+  const mix = { synth: 1, drums: 1, master: 0.85, muteSynth: false, muteDrums: false };
+  let buses = null;
+
+  function ensureBuses() {
+    if (buses) return buses;
+    const c = getCtx();
+    const master = c.createGain();
+    master.gain.value = mix.master;
+    const limiter = c.createDynamicsCompressor();
+    limiter.threshold.value = -2;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.05;
+    master.connect(limiter);
+    limiter.connect(c.destination);
+    const synth = c.createGain();
+    const drums = c.createGain();
+    synth.gain.value = mix.muteSynth ? 0 : mix.synth;
+    drums.gain.value = mix.muteDrums ? 0 : mix.drums;
+    const duck = c.createGain();   // sidechain v sérii za synth bus — nesahá na mixer gain
+    synth.connect(duck);
+    duck.connect(master);
+    drums.connect(master);
+    buses = { synth, drums, master, limiter, duck };
+    return buses;
+  }
+
+  function bus(name) { return ensureBuses()[name]; }
+
+  // ---- SIDECHAIN: kick → duck obálka na synth bus (A/H/R, sample-accurate) ----
+  const sc = { depth: 0.5, attack: 0.008, hold: 0.03, release: 0.18 };
+
+  function duckAt(t) {
+    if (sc.depth <= 0) return;
+    const g = ensureBuses().duck.gain;
+    const t0 = Math.max(t, ctx.currentTime);
+    if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t0);
+    else { g.cancelScheduledValues(t0); g.setValueAtTime(1, t0); }
+    g.linearRampToValueAtTime(1 - sc.depth, t0 + sc.attack);
+    g.setValueAtTime(1 - sc.depth, t0 + sc.attack + sc.hold);
+    g.linearRampToValueAtTime(1, t0 + sc.attack + sc.hold + sc.release);
+  }
+
+  function applyMix() {
+    if (!buses) return;
+    const setGain = (node, v) => node.gain.setTargetAtTime(v, ctx.currentTime, 0.015); // rampa proti lupancům
+    setGain(buses.synth,  mix.muteSynth ? 0 : mix.synth);
+    setGain(buses.drums,  mix.muteDrums ? 0 : mix.drums);
+    setGain(buses.master, mix.master);
+  }
+
+  // ARP SYNC: arpeggiátor XS-20 běží v osminách studiového tempa
+  // + fázový lock (KOS-43): kroky arpu se přichytávají na osminový grid sequenceru
+  function applyArpSync() {
+    if (st.arpSync) {
+      XS20.setArpRate(st.bpm / 30);
+      XS20.setArpQuantizer(t => XR09.nextEighth(t));
+    } else {
+      XS20.setArpQuantizer(null);
+    }
+  }
+
+  function notifyTransport(playing) {
+    st.playing = playing;
+    const btn = document.getElementById('studio-play');
+    btn.classList.toggle('on', playing);
+    btn.textContent = playing ? '\u25A0 STOP' : '\u25B6 RUN';
+  }
+
+  function notifyTempo(bpm) {
+    st.bpm = bpm;
+    document.getElementById('studio-bpm').textContent = bpm;
+    applyArpSync();
+  }
+
+  // tlačítko s opakováním při podržení
+  function hookHold(btn, fn) {
+    let t = null, r = null;
+    const start = e => { e.preventDefault(); fn(); t = setTimeout(() => { r = setInterval(fn, 60); }, 400); };
+    const end = () => { clearTimeout(t); clearInterval(r); };
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointerleave', end);
+  }
+
+  function init() {
+    document.getElementById('studio-play').addEventListener('click', () => {
+      st.playing ? XR09.stop() : XR09.start();
+    });
+    hookHold(document.getElementById('bpm-down'), () => XR09.setTempo(st.bpm - 1));
+    hookHold(document.getElementById('bpm-up'),   () => XR09.setTempo(st.bpm + 1));
+    const sync = document.getElementById('studio-sync');
+    sync.addEventListener('click', () => {
+      st.arpSync = !st.arpSync;
+      sync.classList.toggle('on', st.arpSync);
+      applyArpSync();
+    });
+    applyArpSync();
+
+    const hookChannel = (slId, muteId, volKey, muteKey) => {
+      const sl = document.getElementById(slId);
+      sl.value = mix[volKey];   // JS stav je zdroj pravdy — brání form-state restore prohlížeče
+      sl.addEventListener('input', () => { mix[volKey] = +sl.value; applyMix(); });
+      if (muteId) {
+        const m = document.getElementById(muteId);
+        m.addEventListener('click', () => { mix[muteKey] = !mix[muteKey]; m.classList.toggle('on', mix[muteKey]); applyMix(); });
+      }
+    };
+    hookChannel('mix-synth',  'mute-synth', 'synth',  'muteSynth');
+    hookChannel('mix-drums',  'mute-drums', 'drums',  'muteDrums');
+    hookChannel('mix-master', null,         'master', null);
+
+    // SIDECHAIN knoby + displej duck obálky (KOS-45)
+    const drawScEnv = () => {
+      const c = document.getElementById('sc-env');
+      const g = c.getContext('2d');
+      const W = c.width, H = c.height;
+      g.fillStyle = '#131315'; g.fillRect(0, 0, W, H);
+      g.strokeStyle = '#232326'; g.lineWidth = 1;
+      for (let i = 1; i < 5; i++) { const y = H * i / 5 + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+      for (let i = 1; i < 10; i++) { const x = W * i / 10 + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+      const total = sc.attack + sc.hold + sc.release;
+      const lead = total * 0.18;
+      const x = t => t / (total + lead * 2) * W;
+      const yTop = H * 0.14;
+      const yBot = yTop + H * 0.72 * sc.depth;
+      const px = [0, x(lead), x(lead + sc.attack), x(lead + sc.attack + sc.hold), x(lead + sc.attack + sc.hold + sc.release), W];
+      g.globalAlpha = 0.13; g.fillStyle = '#f07820';
+      g.beginPath();
+      g.moveTo(px[1], yTop); g.lineTo(px[2], yBot); g.lineTo(px[3], yBot); g.lineTo(px[4], yTop);
+      g.closePath(); g.fill();
+      g.globalAlpha = 1;
+      g.strokeStyle = '#f07820'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(px[0], yTop); g.lineTo(px[1], yTop); g.lineTo(px[2], yBot); g.lineTo(px[3], yBot); g.lineTo(px[4], yTop); g.lineTo(px[5], yTop);
+      g.stroke();
+    };
+    const hookKnob = (id, key, min, max, fmt) => {
+      const root = document.getElementById(id);
+      const ind = root.querySelector('.con-knob-ind');
+      const val = root.querySelector('.con-knob-val');
+      const paint = () => {   // JS stav je zdroj pravdy (žádný input → žádný form-state restore)
+        ind.setAttribute('transform', `rotate(${-135 + (sc[key] - min) / (max - min) * 270} 22 22)`);
+        val.textContent = fmt(sc[key]);
+      };
+      let drag = null;
+      root.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        root.setPointerCapture(e.pointerId);
+        drag = { y: e.clientY, v: sc[key] };
+      });
+      root.addEventListener('pointermove', e => {
+        if (!drag) return;
+        sc[key] = Math.min(max, Math.max(min, drag.v + (drag.y - e.clientY) / 130 * (max - min)));
+        paint(); drawScEnv();
+      });
+      const end = () => { drag = null; };
+      root.addEventListener('pointerup', end);
+      root.addEventListener('pointercancel', end);
+      paint();
+    };
+    const fmtMs = v => Math.round(v * 1000) + ' ms';
+    hookKnob('sck-depth',   'depth',   0,     1,    v => Math.round(v * 100) + ' %');
+    hookKnob('sck-attack',  'attack',  0.001, 0.05, fmtMs);
+    hookKnob('sck-hold',    'hold',    0,     0.2,  fmtMs);
+    hookKnob('sck-release', 'release', 0.02,  0.6,  fmtMs);
+    drawScEnv();
+  }
+
+  return { getCtx, bus, duckAt, notifyTransport, notifyTempo, init };
+})();
+
+// ============================================================
+// MODUL: BORG XS-20 Synthesizer
+// ============================================================
+const XS20 = (() => {
+const __inits = [];
+const __docReady = fn => __inits.push(fn);
+
+'use strict';
+// ═══════════════════════════════════════════════
+//  WAVE SHAPE HELPERS
+// ═══════════════════════════════════════════════
+const SAW_SVG  = `<svg width="22" height="14" viewBox="0 0 22 14"><polyline points="0,12 11,2 11,12 22,2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>`;
+const SQR_SVG  = `<svg width="22" height="14" viewBox="0 0 22 14"><polyline points="0,12 0,3 11,3 11,12 11,3 22,3 22,12" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>`;
+const TRI_SVG  = `<svg width="22" height="14" viewBox="0 0 22 14"><polyline points="0,12 5.5,2 16.5,12 22,2" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>`;
+const SIN_SVG  = `<svg width="22" height="14" viewBox="0 0 22 14"><path d="M0,7 C2,7 3,2 5.5,2 C8,2 9,12 11,12 C13,12 14,2 16.5,2 C19,2 20,7 22,7" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>`;
+const NSE_SVG  = `<svg width="22" height="14" viewBox="0 0 22 14"><polyline points="0,7 2,3 4,10 6,4 8,9 10,5 12,11 14,3 16,8 18,5 20,7 22,9" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>`;
+
+const WAVE_SETS = {
+  wv1: [['sawtooth',SAW_SVG],['square',SQR_SVG],['triangle',TRI_SVG],['sine',SIN_SVG]],
+  wv2: [['sawtooth',SAW_SVG],['square',SQR_SVG],['triangle',TRI_SVG],['noise',NSE_SVG]],
+  wvL: [['sine',SIN_SVG],['triangle',TRI_SVG],['square',SQR_SVG],['sawtooth',SAW_SVG]],
+};
+
+function buildWaveSelectors() {
+  for (const [id, waves] of Object.entries(WAVE_SETS)) {
+    const el = document.getElementById(id);
+    waves.forEach(([type, svg], i) => {
+      const btn = document.createElement('button');
+      btn.className = 'wave-btn' + (i === 0 ? ' active' : '');
+      btn.dataset.wave = type;
+      btn.style.color = i === 0 ? 'var(--ms-orange)' : 'var(--ms-cream2)';
+      btn.innerHTML = svg;
+      btn.title = type;
+      el.appendChild(btn);
+    });
+    el.addEventListener('click', e => {
+      const btn = e.target.closest('.wave-btn');
+      if (!btn) return;
+      el.querySelectorAll('.wave-btn').forEach(b => {
+        b.classList.remove('active');
+        b.style.color = 'var(--ms-cream2)';
+      });
+      btn.classList.add('active');
+      btn.style.color = 'var(--ms-orange)';
+      if (id === 'wv1') { S.vco1Wave = btn.dataset.wave; for (const v of S.voices.values()) try { setOscWave(S.ctx, v.osc1, S.vco1Wave, S.params.vco1PW) } catch(e){} }
+      if (id === 'wv2') { S.vco2Wave = btn.dataset.wave; for (const v of S.voices.values()) { if (!v.isNoise && S.vco2Wave !== 'noise') try { setOscWave(S.ctx, v.osc2, S.vco2Wave, S.params.vco2PW) } catch(e){} } }
+      if (id === 'wvL') { S.lfoWave  = btn.dataset.wave; if (S.lfoNode) S.lfoNode.type = S.lfoWave; }
+    });
+  }
+  // set vco2 square default
+  const wv2btns = document.querySelectorAll('#wv2 .wave-btn');
+  wv2btns.forEach(b => { b.classList.remove('active'); b.style.color='var(--ms-cream2)'; });
+  wv2btns[1].classList.add('active'); wv2btns[1].style.color = 'var(--ms-orange)';
+}
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+const DEFS = {
+  vco1Freq:0, vco1Fine:0, vco1PW:0.5, vco1Level:0.8,
+  vco2Freq:0, vco2Fine:0, vco2PW:0.5, vco2Level:0.5,
+  hpfCutoff:20, lpfCutoff:8000, resonance:0, filterEnvAmt:0.3,
+  eg1Attack:0.01, eg1Decay:0.3, eg1Sustain:0.5, eg1Release:0.5,
+  eg2Attack:0.005, eg2Decay:0.2, eg2Sustain:0.7, eg2Release:0.3,
+  lfoRate:2, lfoPitch:0, lfoFilter:0,
+  reverbMix:0.1, delayMix:0, chorusMix:0,
+  masterVol:0.75, glide:0,
+};
+
+const S = {
+  params: {...DEFS},
+  octave: 3,
+  vco1Wave:'sawtooth', vco2Wave:'square', lfoWave:'sine',
+  voices: new Map(),
+  voiceList: [],
+  maxVoices: 8,
+  pitchBend: 0,
+  presets: Array(8).fill(null),
+  activePreset: null,
+  ctxSlot: null,
+  // audio nodes
+  ctx: null,
+  lfoNode:null, lfoGain:null, lfoFiltGain:null,
+  patched: { pitch: true, filter: true },  // patch cables (KOS-17): normalled = plugged at boot
+  arp: { on: false, mode: 'up', octaves: 1, hold: false },  // arpeggiator (KOS-16); rate lives in params.arpRate
+  arpHeld: [],   // physically held midi notes (input layer)
+  arpLatch: [],  // latched notes while HOLD is on
+  convolver:null, reverbGain:null, dryGain:null,
+  delayNode:null, delayFb:null, delayMix:null,
+  chorusDelay:null, chorusMix:null,
+  masterGain:null, compressor:null,
+};
+
+
+// ═══════════════════════════════════════════════
+//  ANALOG ENGINE — MS-20 CHARACTER
+//  • Steiner-Parker-like filter simulation
+//    (3x biquad cascade + resonance saturation)
+//  • Per-voice VCO thermal drift (band-limited
+//    noise → very slow random walk on pitch)
+//  • Sub-audio "breath" noise on each oscillator
+//  • Hard-knee pre-filter saturation (tanh clip)
+//  • Post-filter soft-clip (asymmetric waveshaper)
+//  • Exponential ADSR curves (not linear)
+//  • 8-voice polyphony — voices steal oldest
+//  • Glide preserved for legato playing
+// ═══════════════════════════════════════════════
+
+// ──────────────────────────────────────────────
+//  WAVESHAPER CURVES
+// ──────────────────────────────────────────────
+
+// Hard pre-filter clip — aggressive, MS-20 input stage character
+// Uses tanh-based asymmetric curve: positive half clips harder
+function makePreFilterCurve() {
+  const N = 1024, c = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const x = (i / (N - 1)) * 2 - 1;
+    // Asymmetric: negative side softer (diode asymmetry)
+    if (x >= 0) {
+      c[i] = Math.tanh(x * 4.5) * 0.88;
+    } else {
+      c[i] = Math.tanh(x * 2.8) * 0.96;
+    }
+  }
+  return c;
+}
+
+// Post-filter soft-clip — VCA + output stage coloring
+// Adds even harmonics (2nd, 4th) for warmth
+function makePostFilterCurve(drive) {
+  const N = 512, c = new Float32Array(N);
+  const k = 1.0 + drive * 3.5;
+  for (let i = 0; i < N; i++) {
+    const x = (i / (N - 1)) * 2 - 1;
+    // Chebyshev-inspired: emphasises 2nd harmonic
+    const y = (3 * k * x - k * k * k * x * x * x / 3) / (1 + Math.abs(k * x));
+    c[i] = Math.max(-1, Math.min(1, y * 0.72));
+  }
+  return c;
+}
+
+// Resonance self-oscillation saturation
+// Prevents filter blowing up at high Q, adds character
+function makeResonanceCurve() {
+  const N = 256, c = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const x = (i / (N - 1)) * 2 - 1;
+    c[i] = (Math.PI + 15) * x / (Math.PI + 15 * Math.abs(x));
+  }
+  return c;
+}
+
+// ──────────────────────────────────────────────
+//  DRIFT NOISE BUFFER
+//  Band-limited random walk: 1/f-ish noise for
+//  thermal VCO drift. Generated once, looped.
+// ──────────────────────────────────────────────
+function buildDriftBuffer(ctx) {
+  // 8 seconds of drift at SR, looped per voice
+  const sr  = ctx.sampleRate;
+  const len = sr * 8;
+  const buf = ctx.createBuffer(1, len, sr);
+  const d   = buf.getChannelData(0);
+
+  // Pink-ish noise: sum of several lowpass-filtered white noise passes
+  // Result: slow wander between ±3 cents, with occasional ±8 cent excursions
+  let b0=0, b1=0, b2=0, b3=0, b4=0;
+  for (let i = 0; i < len; i++) {
+    const wh = Math.random() * 2 - 1;
+    b0 = 0.99886 * b0 + wh * 0.0555179;
+    b1 = 0.99332 * b1 + wh * 0.0750759;
+    b2 = 0.96900 * b2 + wh * 0.1538520;
+    b3 = 0.86650 * b3 + wh * 0.3104856;
+    b4 = 0.55000 * b4 + wh * 0.5329522;
+    // Sum and scale to cents range (very subtle)
+    d[i] = (b0 + b1 + b2 + b3 + b4) * 0.55;
+  }
+
+  // Normalize to ±1, then scale to ±6 cents max
+  let peak = 0;
+  for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(d[i]));
+  const scale = 6 / peak;
+  for (let i = 0; i < len; i++) d[i] *= scale;
+
+  return buf;
+}
+
+// ──────────────────────────────────────────────
+//  AUDIO CONTEXT INIT
+// ──────────────────────────────────────────────
+function initAudio() {
+  if (S.ctx) { Studio.getCtx(); return; }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  S.ctx = Studio.getCtx();
+  const ctx = S.ctx;
+
+  // ── Brick-wall limiter (safety net, not a compressor) ──
+  S.limiter = ctx.createDynamicsCompressor();
+  S.limiter.threshold.value = -2;
+  S.limiter.knee.value      = 0;
+  S.limiter.ratio.value     = 20;
+  S.limiter.attack.value    = 0.001;
+  S.limiter.release.value   = 0.05;
+
+  S.masterGain = ctx.createGain();
+  S.masterGain.gain.value = S.params.masterVol;
+
+  // ── Global LFO ──
+  S.lfoNode = ctx.createOscillator();
+  S.lfoNode.type = S.lfoWave;
+  S.lfoNode.frequency.value = S.params.lfoRate;
+  S.lfoNode.start();
+  S.lfoGain = ctx.createGain();
+  S.lfoGain.gain.value = S.params.lfoPitch * 100 * (S.patched.pitch ? 1 : 0);
+  S.lfoFiltGain = ctx.createGain();
+  S.lfoFiltGain.gain.value = S.params.lfoFilter * 2000 * (S.patched.filter ? 1 : 0);
+  S.lfoNode.connect(S.lfoGain);
+  S.lfoNode.connect(S.lfoFiltGain);
+
+  // ── Drift buffer (shared across voices) ──
+  S.driftBuf = buildDriftBuffer(ctx);
+
+  // ── Reverb (convolution IR) ──
+  S.reverbGain = ctx.createGain(); S.reverbGain.gain.value = S.params.reverbMix;
+  S.dryGain    = ctx.createGain(); S.dryGain.gain.value    = 1;
+  S.convolver  = ctx.createConvolver();
+  buildIR(ctx);
+
+  // ── Tape-style delay ──
+  S.delayNode = ctx.createDelay(2.0); S.delayNode.delayTime.value = 0.375;
+  S.delayFb   = ctx.createGain();     S.delayFb.gain.value = 0.38;
+  S.delayMix  = ctx.createGain();     S.delayMix.gain.value = S.params.delayMix;
+  // Slight LP filter on delay feedback (tape warmth)
+  S.delayLPF  = ctx.createBiquadFilter(); S.delayLPF.type = 'lowpass'; S.delayLPF.frequency.value = 4000;
+  S.delayNode.connect(S.delayLPF); S.delayLPF.connect(S.delayFb); S.delayFb.connect(S.delayNode);
+  S.delayNode.connect(S.delayMix);
+
+  // ── Chorus (bucket-brigade style: 2 detuned taps) ──
+  S.chorusDelay1 = ctx.createDelay(0.05); S.chorusDelay1.delayTime.value = 0.012;
+  S.chorusDelay2 = ctx.createDelay(0.05); S.chorusDelay2.delayTime.value = 0.019;
+  S.chorusMixGain = ctx.createGain(); S.chorusMixGain.gain.value = S.params.chorusMix;
+  const cLFO1 = ctx.createOscillator(); cLFO1.frequency.value = 0.7;
+  const cLFO2 = ctx.createOscillator(); cLFO2.frequency.value = 0.93;
+  const cG1   = ctx.createGain(); cG1.gain.value = 0.008;
+  const cG2   = ctx.createGain(); cG2.gain.value = 0.011;
+  cLFO1.connect(cG1); cG1.connect(S.chorusDelay1.delayTime); cLFO1.start();
+  cLFO2.connect(cG2); cG2.connect(S.chorusDelay2.delayTime); cLFO2.start();
+  // Mix both taps
+  const chorusMerge = ctx.createGain(); chorusMerge.gain.value = 0.5;
+  S.chorusDelay1.connect(chorusMerge); S.chorusDelay2.connect(chorusMerge);
+  chorusMerge.connect(S.chorusMixGain);
+
+  // ── Final routing ──
+  // voices → voiceBus → dry + FX sends → masterGain → limiter → Studio synth bus
+  S.voiceBus = ctx.createGain();
+  S.voiceBus.gain.value = 1;
+  S.voiceBus.connect(S.dryGain);
+  S.voiceBus.connect(S.convolver);
+  S.voiceBus.connect(S.delayNode);
+  S.voiceBus.connect(S.chorusDelay1);
+  S.voiceBus.connect(S.chorusDelay2);
+  S.convolver.connect(S.reverbGain);
+  [S.dryGain, S.reverbGain, S.delayMix, S.chorusMixGain].forEach(n => n.connect(S.masterGain));
+  S.masterGain.connect(S.limiter);
+  S.limiter.connect(Studio.bus('synth'));
+}
+
+// ──────────────────────────────────────────────
+//  REVERB IMPULSE RESPONSE
+//  Room IR: early reflections + diffuse tail
+// ──────────────────────────────────────────────
+function buildIR(ctx) {
+  const sr = ctx.sampleRate;
+  const len = Math.floor(sr * 2.8);
+  const buf = ctx.createBuffer(2, len, sr);
+
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    // Early reflections (first 80ms)
+    const earlyMs = [11, 19, 31, 43, 67, 79];
+    for (const ms of earlyMs) {
+      const s = Math.floor(ms * sr / 1000);
+      if (s < len) d[s] += (Math.random() * 2 - 1) * 0.6;
+    }
+    // Diffuse exponential tail
+    for (let i = 0; i < len; i++) {
+      const env = Math.pow(1 - i / len, 1.8);
+      d[i] += (Math.random() * 2 - 1) * env * 0.12;
+    }
+    // One-pole LP over the IR — darker, warmer tail (progressively duller)
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const a = 0.25 - 0.13 * (i / len);  // cutoff falls as tail decays
+      lp += a * (d[i] - lp);
+      d[i] = lp;
+    }
+  }
+  S.convolver.buffer = buf;
+}
+
+// ──────────────────────────────────────────────
+//  MIDI FREQUENCY + DETUNE HELPERS
+// ──────────────────────────────────────────────
+function midiFreq(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+
+// ──────────────────────────────────────────────
+//  PULSE WAVE (variable duty cycle)
+//  Web Audio 'square' is fixed 50% — real PWM needs
+//  a Fourier-built PeriodicWave. Cached per duty step.
+// ──────────────────────────────────────────────
+const _pulseCache = new Map();
+function pulseWave(ctx, duty) {
+  const d = Math.max(0.05, Math.min(0.95, duty));
+  const key = Math.round(d * 100);
+  if (_pulseCache.has(key)) return _pulseCache.get(key);
+  const N = 64;
+  const real = new Float32Array(N);
+  const imag = new Float32Array(N);
+  for (let k = 1; k < N; k++) {
+    real[k] = (2 / (k * Math.PI)) * Math.sin(k * Math.PI * d);
+  }
+  const w = ctx.createPeriodicWave(real, imag);
+  _pulseCache.set(key, w);
+  return w;
+}
+
+// Apply wave type to an oscillator, honouring pulse width for squares
+function setOscWave(ctx, osc, wave, pw) {
+  if (wave === 'square' && Math.abs(pw - 0.5) > 0.01) {
+    osc.setPeriodicWave(pulseWave(ctx, pw));
+  } else {
+    osc.type = wave;
+  }
+}
+
+// Each voice gets a unique drift offset so unison voices wander independently
+let _voiceSeed = 0;
+function voiceDriftOffset() {
+  // Random start position in drift buffer (0..7 seconds)
+  _voiceSeed = (_voiceSeed + 2.718 * 1000) % 8;
+  return _voiceSeed;
+}
+
+// ──────────────────────────────────────────────
+//  BUILD ONE ANALOG VOICE
+//  Signal path per voice:
+//
+//  osc1 ─┐                        ┌─ hpf1 ─ hpf2
+//         ├─ mix ─ preSat ─────── ┤
+//  osc2 ─┘    (+ breath noise)    └─ lpf1 ─ lpf2 ─ resSat ─ postSat ─ vca
+//
+//  drift source modulates osc detune (thermal VCO wander)
+// ──────────────────────────────────────────────
+function buildVoice(ctx, midi, vel, freq, now) {
+  const p = S.params;
+
+  // ── VCO 1 ──
+  const osc1 = ctx.createOscillator();
+  setOscWave(ctx, osc1, S.vco1Wave, p.vco1PW);
+  osc1.frequency.value = freq;
+  osc1.detune.value = p.vco1Freq * 100 + p.vco1Fine + S.pitchBend * 200;
+
+  // ── VCO 2 (or noise) ──
+  let osc2, isNoise = (S.vco2Wave === 'noise');
+  if (isNoise) {
+    const bsz = Math.floor(ctx.sampleRate * 3);
+    const nb  = ctx.createBuffer(1, bsz, ctx.sampleRate);
+    const nd  = nb.getChannelData(0);
+    for (let i = 0; i < bsz; i++) nd[i] = Math.random() * 2 - 1;
+    osc2 = ctx.createBufferSource(); osc2.buffer = nb; osc2.loop = true;
+  } else {
+    osc2 = ctx.createOscillator();
+    setOscWave(ctx, osc2, S.vco2Wave, p.vco2PW);
+    osc2.frequency.value = freq;
+    osc2.detune.value = p.vco2Freq * 100 + p.vco2Fine + S.pitchBend * 200;
+  }
+
+  // ── VCO level gains ──
+  const g1 = ctx.createGain(); g1.gain.value = p.vco1Level;
+  const g2 = ctx.createGain(); g2.gain.value = p.vco2Level;
+
+  // ── Thermal drift (independent per voice) ──
+  // A BufferSource playing pink noise at very low rate,
+  // connected to detune of both VCOs
+  const driftSrc  = ctx.createBufferSource();
+  driftSrc.buffer = S.driftBuf;
+  driftSrc.loop   = true;
+  driftSrc.playbackRate.value = 0.05 + Math.random() * 0.04; // very slow drift rate
+  const driftGain = ctx.createGain();
+  driftGain.gain.value = 1.0;  // ±6 cents drift range
+  driftSrc.connect(driftGain);
+  driftGain.connect(osc1.detune);
+  if (!isNoise) driftGain.connect(osc2.detune);
+
+  // ── Sub-audio breath noise (life in the signal floor) ──
+  // Very short noise burst looped + HPF so it doesn't add DC
+  const breathLen = Math.floor(ctx.sampleRate * 0.5);
+  const breathBuf = ctx.createBuffer(1, breathLen, ctx.sampleRate);
+  const bd = breathBuf.getChannelData(0);
+  for (let i = 0; i < breathLen; i++) bd[i] = (Math.random() * 2 - 1) * 0.012;
+  const breathSrc = ctx.createBufferSource();
+  breathSrc.buffer = breathBuf; breathSrc.loop = true;
+  breathSrc.playbackRate.value = 0.7 + Math.random() * 0.6;
+
+  // ── Mixer ──
+  const mixer = ctx.createGain(); mixer.gain.value = 1.0;
+  osc1.connect(g1); osc2.connect(g2);
+  g1.connect(mixer); g2.connect(mixer);
+  breathSrc.connect(mixer);
+
+  // ── PRE-FILTER SATURATION (input overdrive — very MS-20) ──
+  const preSat = ctx.createWaveShaper();
+  preSat.curve = makePreFilterCurve();
+  preSat.oversample = '4x';
+  mixer.connect(preSat);
+
+  // ── HIGH PASS FILTER (Sallen-Key style: 2 cascaded biquads, 12dB/oct each = 24dB) ──
+  const hpf1 = ctx.createBiquadFilter(); hpf1.type = 'highpass';
+  const hpf2 = ctx.createBiquadFilter(); hpf2.type = 'highpass';
+  hpf1.frequency.value = p.hpfCutoff;
+  hpf2.frequency.value = p.hpfCutoff * 1.08;  // slight spread = more analog feel
+  hpf1.Q.value = 0.6; hpf2.Q.value = 0.5;
+
+  // ── LOW PASS FILTER (Steiner-Parker style: 2 cascaded + resonance shaper) ──
+  // The Steiner-Parker filter has unique resonance character — it feeds back
+  // through the signal path and creates harmonic distortion at high Q.
+  // We simulate this by inserting a saturation node in the feedback-equivalent path.
+  const lpf1 = ctx.createBiquadFilter(); lpf1.type = 'lowpass';
+  const lpf2 = ctx.createBiquadFilter(); lpf2.type = 'lowpass';
+
+  // Q mapping: Steiner-Parker gets "biting" fast — map Q non-linearly
+  // At res=0: Q=0.6, at res=20: Q=18 with extreme character
+  const qVal  = 0.6 + Math.pow(p.resonance / 20, 1.6) * 17.5;
+  const fc    = Math.min(p.lpfCutoff, 18000);
+  lpf1.frequency.value = fc;
+  lpf2.frequency.value = fc * 0.97;  // slight spread
+  lpf1.Q.value = qVal;
+  lpf2.Q.value = qVal * 0.65;  // second pole softer
+
+  // ── Resonance saturation node (sits between lpf1 and lpf2) ──
+  // At high Q the signal through lpf1 can self-oscillate; we clip it
+  // This is what makes Steiner-Parker sound so aggressive
+  const resSat = ctx.createWaveShaper();
+  resSat.curve = makeResonanceCurve();
+  resSat.oversample = '2x';
+
+  // ── POST-FILTER SATURATION (VCA coloring) ──
+  const postSat = ctx.createWaveShaper();
+  postSat.curve = makePostFilterCurve(0.5);
+  postSat.oversample = '2x';
+
+  // ── VCA with exponential ADSR ──
+  const vca = ctx.createGain(); vca.gain.value = 0.0001;
+
+  // EG2 → VCA (exponential curves — setTargetAtTime IS exponential)
+  const atk = Math.max(0.002, p.eg2Attack);
+  const dcy = Math.max(0.02,  p.eg2Decay);
+  const sus = Math.max(0.001, p.eg2Sustain);
+  vca.gain.setValueAtTime(0.0001, now);
+  // Exponential attack via setTargetAtTime (τ = attack/3 ≈ 63% of target)
+  vca.gain.setTargetAtTime(vel * 1.1, now, atk / 3);
+  // Schedule decay to sustain level
+  vca.gain.setTargetAtTime(vel * sus, now + atk * 1.5, dcy / 3);
+
+  // ── EG1 → Filter cutoff (exponential) ──
+  const fBase   = fc;
+  const fMod    = p.filterEnvAmt * 10000;
+  const fAtk    = Math.max(0.001, p.eg1Attack);
+  const fDcy    = Math.max(0.02,  p.eg1Decay);
+  const fSus    = Math.max(0.001, p.eg1Sustain);
+  const fPeak   = Math.max(30, Math.min(20000, fBase + fMod));
+  const fSusTgt = Math.max(30, Math.min(20000, fBase + fMod * fSus));
+
+  lpf1.frequency.setValueAtTime(Math.max(30, fBase * 0.5), now);
+  lpf2.frequency.setValueAtTime(Math.max(30, fBase * 0.5 * 0.97), now);
+  lpf1.frequency.setTargetAtTime(fPeak, now, fAtk / 3);
+  lpf2.frequency.setTargetAtTime(fPeak * 0.97, now, fAtk / 3);
+  lpf1.frequency.setTargetAtTime(fSusTgt, now + fAtk * 1.5, fDcy / 3);
+  lpf2.frequency.setTargetAtTime(fSusTgt * 0.97, now + fAtk * 1.5, fDcy / 3);
+
+  // ── Signal routing ──
+  preSat.connect(hpf1); hpf1.connect(hpf2);
+  hpf2.connect(lpf1);
+  lpf1.connect(resSat); resSat.connect(lpf2);
+  lpf2.connect(postSat); postSat.connect(vca);
+  // Subtle per-voice stereo placement (analog voice-card spread)
+  const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+  if (pan) {
+    pan.pan.value = (Math.random() * 2 - 1) * 0.12;
+    vca.connect(pan); pan.connect(S.voiceBus);
+  } else {
+    vca.connect(S.voiceBus);
+  }
+
+  // ── LFO connections ──
+  S.lfoGain.connect(osc1.detune);
+  if (!isNoise) S.lfoGain.connect(osc2.detune);
+  S.lfoFiltGain.connect(lpf1.frequency);
+  S.lfoFiltGain.connect(lpf2.frequency);
+
+  // ── Start oscillators ──
+  osc1.start(now);
+  osc2.start(now);
+  driftSrc.start(now + Math.random() * 8);  // staggered start = different drift phase
+  breathSrc.start(now);
+
+  return { osc1, osc2, isNoise, g1, g2, driftSrc, driftGain, breathSrc,
+           mixer, preSat, hpf1, hpf2, lpf1, lpf2, resSat, postSat, vca, freq,
+           qVal };
+}
+
+// ──────────────────────────────────────────────
+//  NOTE ON  (with portamento glide support)
+// ──────────────────────────────────────────────
+function noteOn(midi, vel = 0.8) {
+  initAudio();
+  const ctx = S.ctx;
+  const freq = midiFreq(midi);
+  const p    = S.params;
+  const now  = ctx.currentTime;
+
+  // Steal oldest voice if at limit
+  if (S.voices.size >= S.maxVoices) {
+    noteOff(S.voiceList.shift(), true);
+  }
+  if (S.voices.has(midi)) noteOff(midi, true);
+
+  const voice = buildVoice(ctx, midi, vel, freq, now);
+
+  // Portamento: if glide > 0 and there are active voices,
+  // start from the frequency of the most recent voice
+  if (p.glide > 0 && S.voiceList.length > 0) {
+    const prevMidi = S.voiceList[S.voiceList.length - 1];
+    const prevVoice = S.voices.get(prevMidi);
+    if (prevVoice) {
+      const fromFreq = prevVoice.freq;
+      const tau = p.glide * 0.4;
+      voice.osc1.frequency.cancelScheduledValues(now);
+      voice.osc1.frequency.setValueAtTime(fromFreq, now);
+      voice.osc1.frequency.setTargetAtTime(freq, now, tau);
+      if (!voice.isNoise) {
+        voice.osc2.frequency.cancelScheduledValues(now);
+        voice.osc2.frequency.setValueAtTime(fromFreq, now);
+        voice.osc2.frequency.setTargetAtTime(freq, now, tau);
+      }
+    }
+  }
+
+  S.voices.set(midi, voice);
+  S.voiceList.push(midi);
+  flashLed();
+  updateVoiceTxt();
+}
+
+// ──────────────────────────────────────────────
+//  NOTE OFF
+// ──────────────────────────────────────────────
+function noteOff(midi, immediate = false) {
+  const v = S.voices.get(midi); if (!v) return;
+  const ctx = S.ctx, now = ctx.currentTime;
+  const rel = immediate ? 0.015 : Math.max(0.02, S.params.eg2Release);
+  const fRel = immediate ? 0.015 : Math.max(0.02, S.params.eg1Release);
+
+  // Exponential release
+  v.vca.gain.cancelScheduledValues(now);
+  v.vca.gain.setValueAtTime(Math.max(0.0001, v.vca.gain.value), now);
+  v.vca.gain.setTargetAtTime(0.0001, now, rel / 3);
+
+  // Filter release (close down)
+  const fClose = Math.max(30, S.params.hpfCutoff + 10);
+  v.lpf1.frequency.cancelScheduledValues(now);
+  v.lpf2.frequency.cancelScheduledValues(now);
+  v.lpf1.frequency.setValueAtTime(v.lpf1.frequency.value, now);
+  v.lpf2.frequency.setValueAtTime(v.lpf2.frequency.value, now);
+  v.lpf1.frequency.setTargetAtTime(fClose, now, fRel / 3);
+  v.lpf2.frequency.setTargetAtTime(fClose * 0.97, now, fRel / 3);
+
+  const stop = now + rel + 0.1;
+  try { v.osc1.stop(stop); v.osc2.stop(stop); } catch(e){}
+  try { v.driftSrc.stop(stop); v.breathSrc.stop(stop); } catch(e){}
+
+  // Release global-LFO taps into this voice, otherwise they accumulate forever
+  v.osc1.onended = () => {
+    try { S.lfoGain.disconnect(v.osc1.detune); } catch(e){}
+    if (!v.isNoise) { try { S.lfoGain.disconnect(v.osc2.detune); } catch(e){} }
+    try { S.lfoFiltGain.disconnect(v.lpf1.frequency); } catch(e){}
+    try { S.lfoFiltGain.disconnect(v.lpf2.frequency); } catch(e){}
+    try { v.vca.disconnect(); } catch(e){}
+  };
+
+  S.voices.delete(midi);
+  const i = S.voiceList.indexOf(midi); if (i !== -1) S.voiceList.splice(i, 1);
+  updateVoiceTxt();
+}
+
+function allNotesOff() { for (const n of [...S.voices.keys()]) noteOff(n); }
+
+// ──────────────────────────────────────────────
+//  PARAM LIVE UPDATE
+// ──────────────────────────────────────────────
+function liveUpdate(param, val) {
+  S.params[param] = val;
+  if (!S.ctx) return;
+  const ctx = S.ctx, now = ctx.currentTime;
+  switch(param) {
+    case 'masterVol':  S.masterGain.gain.setTargetAtTime(val, now, 0.01); break;
+    case 'lfoRate':    S.lfoNode.frequency.setTargetAtTime(val, now, 0.05); break;
+    case 'lfoPitch':   S.lfoGain.gain.setTargetAtTime(val * 100 * (S.patched.pitch ? 1 : 0), now, 0.05); break;
+    case 'lfoFilter':  S.lfoFiltGain.gain.setTargetAtTime(val * 2000 * (S.patched.filter ? 1 : 0), now, 0.05); break;
+    case 'reverbMix':  S.reverbGain.gain.setTargetAtTime(val, now, 0.05); break;
+    case 'delayMix':   S.delayMix.gain.setTargetAtTime(val, now, 0.05); break;
+    case 'chorusMix':  if(S.chorusMixGain) S.chorusMixGain.gain.setTargetAtTime(val, now, 0.05); break;
+  }
+  for (const v of S.voices.values()) {
+    switch(param) {
+      case 'lpfCutoff': {
+        const fc = Math.min(val, 18000);
+        v.lpf1.frequency.setTargetAtTime(fc, now, 0.01);
+        v.lpf2.frequency.setTargetAtTime(fc * 0.97, now, 0.01);
+        break;
+      }
+      case 'hpfCutoff': {
+        v.hpf1.frequency.setTargetAtTime(val, now, 0.01);
+        v.hpf2.frequency.setTargetAtTime(val * 1.08, now, 0.01);
+        break;
+      }
+      case 'resonance': {
+        const q = 0.6 + Math.pow(val / 20, 1.6) * 17.5;
+        v.lpf1.Q.setTargetAtTime(q, now, 0.01);
+        v.lpf2.Q.setTargetAtTime(q * 0.65, now, 0.01);
+        break;
+      }
+      case 'vco1Level': v.g1.gain.setTargetAtTime(val, now, 0.01); break;
+      case 'vco2Level': v.g2.gain.setTargetAtTime(val, now, 0.01); break;
+      case 'vco1Freq': case 'vco1Fine': {
+        const d = S.params.vco1Freq * 100 + S.params.vco1Fine + S.pitchBend * 200;
+        v.osc1.detune.setTargetAtTime(d, now, 0.01); break;
+      }
+      case 'vco2Freq': case 'vco2Fine': {
+        if (!v.isNoise) {
+          const d = S.params.vco2Freq * 100 + S.params.vco2Fine + S.pitchBend * 200;
+          v.osc2.detune.setTargetAtTime(d, now, 0.01);
+        }
+        break;
+      }
+      case 'vco1PW': if (S.vco1Wave === 'square') setOscWave(ctx, v.osc1, 'square', val); break;
+      case 'vco2PW': if (!v.isNoise && S.vco2Wave === 'square') setOscWave(ctx, v.osc2, 'square', val); break;
+    }
+  }
+}
+
+
+// ═══════════════════════════════════════════════
+//  KNOBS
+// ═══════════════════════════════════════════════
+function knobAngle(norm) {
+  // -135° to +135° sweep
+  return (-135 + norm * 270) * Math.PI / 180;
+}
+
+function setKnobVisual(svg, norm) {
+  const id = svg.dataset.id; if (!id) return;
+  const ind = document.getElementById(id + '-ind'); if (!ind) return;
+  const vb = svg.getAttribute('viewBox').split(' ');
+  const cx = parseFloat(vb[2]) / 2;
+  const cy = parseFloat(vb[3]) / 2;
+  const r  = cx * 0.6;
+  const a  = knobAngle(norm) - Math.PI / 2; // offset so 0°=top
+  ind.setAttribute('x2', (cx + r * Math.cos(a)).toFixed(2));
+  ind.setAttribute('y2', (cy + r * Math.sin(a)).toFixed(2));
+}
+
+function paramToNorm(svg, val) {
+  const min = +svg.dataset.min, max = +svg.dataset.max;
+  if (svg.dataset.scale === 'log') {
+    return (Math.log(Math.max(val, min)) - Math.log(min)) / (Math.log(max) - Math.log(min));
+  }
+  return (val - min) / (max - min);
+}
+
+function normToParam(svg, norm) {
+  const min = +svg.dataset.min, max = +svg.dataset.max;
+  if (svg.dataset.scale === 'log') {
+    return Math.exp(Math.log(min) + norm * (Math.log(max) - Math.log(min)));
+  }
+  return min + norm * (max - min);
+}
+
+// Adds knurled grip ticks + specular glare to a knob SVG for a machined look
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function dressKnob(svg) {
+  const vb = svg.getAttribute('viewBox').split(' ');
+  const cx = parseFloat(vb[2]) / 2;
+  const cy = parseFloat(vb[3]) / 2;
+  const rOut = cx - 3;
+  const ind = document.getElementById(svg.dataset.id + '-ind');
+
+  // Knurled edge — alternating dark/light radial ticks
+  const knurl = document.createElementNS(SVG_NS, 'g');
+  const N = Math.max(20, Math.round(rOut * 1.8));
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const l = document.createElementNS(SVG_NS, 'line');
+    l.setAttribute('x1', (cx + Math.cos(a) * (rOut - 1.4)).toFixed(2));
+    l.setAttribute('y1', (cy + Math.sin(a) * (rOut - 1.4)).toFixed(2));
+    l.setAttribute('x2', (cx + Math.cos(a) * (rOut + 0.6)).toFixed(2));
+    l.setAttribute('y2', (cy + Math.sin(a) * (rOut + 0.6)).toFixed(2));
+    l.setAttribute('stroke', i % 2 ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.07)');
+    l.setAttribute('stroke-width', '0.9');
+    knurl.appendChild(l);
+  }
+  if (ind) svg.insertBefore(knurl, ind); else svg.appendChild(knurl);
+
+  // Specular glare — soft top-left reflection over the cap
+  const glare = document.createElementNS(SVG_NS, 'ellipse');
+  glare.setAttribute('cx', (cx - rOut * 0.32).toFixed(2));
+  glare.setAttribute('cy', (cy - rOut * 0.40).toFixed(2));
+  glare.setAttribute('rx', (rOut * 0.42).toFixed(2));
+  glare.setAttribute('ry', (rOut * 0.24).toFixed(2));
+  glare.setAttribute('transform', `rotate(-32 ${cx} ${cy})`);
+  glare.setAttribute('fill', 'rgba(255,252,240,0.10)');
+  glare.setAttribute('pointer-events', 'none');
+  svg.appendChild(glare);
+}
+
+function initKnobs() {
+  document.querySelectorAll('.knob-svg').forEach(svg => {
+    const param = svg.dataset.param; if (!param) return;
+    dressKnob(svg);
+    const def = +svg.dataset.def;
+    S.params[param] = DEFS[param] !== undefined ? DEFS[param] : def;
+    setKnobVisual(svg, paramToNorm(svg, S.params[param]));
+
+    let startY = 0, startNorm = 0, dragging = false;
+    const getY = e => e.touches ? e.touches[0].clientY : e.clientY;
+
+    const onStart = e => {
+      e.preventDefault(); initAudio();
+      dragging = true; startY = getY(e);
+      startNorm = paramToNorm(svg, S.params[param]);
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('touchmove', onMove, {passive:false});
+      document.addEventListener('mouseup', onEnd);
+      document.addEventListener('touchend', onEnd);
+    };
+    const onMove = e => {
+      if (!dragging) return; e.preventDefault();
+      const dy = startY - getY(e);
+      const norm = Math.max(0, Math.min(1, startNorm + dy / 180));
+      setKnobVisual(svg, norm);
+      liveUpdate(param, normToParam(svg, norm));
+    };
+    const onEnd = () => {
+      dragging = false;
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('mouseup', onEnd);
+      document.removeEventListener('touchend', onEnd);
+    };
+    svg.addEventListener('mousedown', onStart);
+    svg.addEventListener('touchstart', onStart, {passive:false});
+    svg.addEventListener('dblclick', () => {
+      S.params[param] = def;
+      setKnobVisual(svg, paramToNorm(svg, def));
+      liveUpdate(param, def);
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  ADSR FADERS  (EG panel — vertical sliders)
+// ═══════════════════════════════════════════════
+// Cap travel inside the .fader element: slot is inset 2px
+// top/bottom, cap is 13px tall → travel = 64 − 4 − 13 = 47px
+const FADER_TRAVEL = 47;
+
+function setFaderVisual(fd, norm) {
+  const id   = fd.dataset.id; if (!id) return;
+  const fill = document.getElementById(id + '-fill');
+  const cap  = document.getElementById(id + '-cap');
+  if (fill) fill.style.height = (norm * 100).toFixed(1) + '%';
+  if (cap)  cap.style.bottom  = (2 + norm * FADER_TRAVEL).toFixed(1) + 'px';
+}
+
+function initFaders() {
+  document.querySelectorAll('.fader').forEach(fd => {
+    const param = fd.dataset.param; if (!param) return;
+    const def = +fd.dataset.def;
+    S.params[param] = DEFS[param] !== undefined ? DEFS[param] : def;
+    setFaderVisual(fd, paramToNorm(fd, S.params[param]));
+
+    let startY = 0, startNorm = 0, dragging = false;
+    const getY = e => e.touches ? e.touches[0].clientY : e.clientY;
+
+    const onStart = e => {
+      e.preventDefault(); initAudio();
+      dragging = true; startY = getY(e);
+      startNorm = paramToNorm(fd, S.params[param]);
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('touchmove', onMove, {passive:false});
+      document.addEventListener('mouseup', onEnd);
+      document.addEventListener('touchend', onEnd);
+    };
+    const onMove = e => {
+      if (!dragging) return; e.preventDefault();
+      const dy = startY - getY(e);          // drag up = increase
+      const norm = Math.max(0, Math.min(1, startNorm + dy / FADER_TRAVEL));
+      setFaderVisual(fd, norm);
+      liveUpdate(param, normToParam(fd, norm));
+    };
+    const onEnd = () => {
+      dragging = false;
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('mouseup', onEnd);
+      document.removeEventListener('touchend', onEnd);
+    };
+    fd.addEventListener('mousedown', onStart);
+    fd.addEventListener('touchstart', onStart, {passive:false});
+    fd.addEventListener('dblclick', () => {
+      S.params[param] = def;
+      setFaderVisual(fd, paramToNorm(fd, def));
+      liveUpdate(param, def);
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  PATCH CABLES  (KOS-17 — MG OUT → FILTER / PITCH)
+// ═══════════════════════════════════════════════
+/*
+  Semi-modular normalling: the two LFO mod routes only sound
+  while a cable is plugged in (S.patched.*); the →PITCH and
+  →FILTER knobs act as attenuators. Cables are verlet ropes
+  (gravity, damping, pinned ends) drawn on a fixed full-window
+  canvas overlay — they sag, swing and settle like real rubber
+  cables (Reason-style).
+*/
+
+function updatePatchRouting() {
+  if (!S.ctx) return;
+  const now = S.ctx.currentTime;
+  S.lfoGain.gain.setTargetAtTime(S.params.lfoPitch * 100 * (S.patched.pitch ? 1 : 0), now, 0.03);
+  S.lfoFiltGain.gain.setTargetAtTime(S.params.lfoFilter * 2000 * (S.patched.filter ? 1 : 0), now, 0.03);
+}
+
+function initPatchbay() {
+  const canvas = document.getElementById('patchCanvas');
+  const pctx   = canvas.getContext('2d');
+  const jacks  = {
+    mgout:  document.getElementById('jackMgOut'),
+    pitch:  document.getElementById('jackPitchIn'),
+    filter: document.getElementById('jackFilterIn'),
+  };
+  const PALETTE = ['#b03830', '#c09028', '#3a5a9a'];
+  const N    = 14;     // rope points
+  const SNAP = 28;     // px — magnetic radius around a jack
+  const DROP = 0.45;   // s — fall & fade time of a dropped cable
+
+  const resize = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width  = innerWidth  * dpr;
+    canvas.height = innerHeight * dpr;
+    canvas.style.width  = innerWidth  + 'px';
+    canvas.style.height = innerHeight + 'px';
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const jackPos = id => {
+    const r = jacks[id].getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  };
+
+  // cable: { from: 'mgout'|null, to: 'pitch'|'filter'|null, color, pts, dead }
+  // a null end follows the mouse while the cable is being dragged
+  const cables = [];
+  const mouse  = { x: 0, y: 0 };
+  let dragging = null;
+  let paletteIdx = 0;
+  window.isCableDrag = () => !!dragging;   // keys must ignore the mouse mid-drag
+
+  const makeRope = (a, b) => {
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      const x = a.x + (b.x - a.x) * t;
+      const y = a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * 26;
+      pts.push({ x, y, px: x, py: y });
+    }
+    return pts;
+  };
+
+  const addCable = dest => {
+    cables.push({
+      from: 'mgout',
+      to: dest,
+      color: PALETTE[(paletteIdx++) % PALETTE.length],
+      pts: makeRope(jackPos('mgout'), jackPos(dest)),
+      dead: 0,
+    });
+  };
+
+  // Rebuild cables to match S.patched (boot & preset load)
+  window.syncPatchCables = () => {
+    dragging = null;
+    cables.length = 0;
+    if (S.patched.filter) addCable('filter');
+    if (S.patched.pitch)  addCable('pitch');
+  };
+  requestAnimationFrame(() => syncPatchCables());
+
+  // ── physics ──────────────────────────────────
+  const step = dt => {
+    for (const c of cables) {
+      const pts = c.pts;
+      for (const p of pts) {
+        const vx = (p.x - p.px) * 0.98;
+        const vy = (p.y - p.py) * 0.98;
+        p.px = p.x; p.py = p.y;
+        p.x += vx;
+        p.y += vy + 3200 * dt * dt;   // gravity
+      }
+      let a = null, b = null;
+      if (!c.dead) {
+        a = c.from ? jackPos('mgout') : mouse;
+        b = c.to   ? jackPos(c.to)    : mouse;
+      }
+      const e0 = a || pts[0], e1 = b || pts[N - 1];
+      const segLen = (Math.hypot(e1.x - e0.x, e1.y - e0.y) * 1.1 + 42) / (N - 1);
+      for (let iter = 0; iter < 4; iter++) {
+        if (a) { pts[0].x = a.x; pts[0].y = a.y; }
+        if (b) { pts[N-1].x = b.x; pts[N-1].y = b.y; }
+        for (let i = 0; i < N - 1; i++) {
+          const p1 = pts[i], p2 = pts[i + 1];
+          let dx = p2.x - p1.x, dy = p2.y - p1.y;
+          const d = Math.hypot(dx, dy) || 0.0001;
+          const f = (d - segLen) / d * 0.5;
+          dx *= f; dy *= f;
+          if (i > 0 || !a)         { p1.x += dx; p1.y += dy; }
+          if (i < N - 2 || !b)     { p2.x -= dx; p2.y -= dy; }
+        }
+      }
+      if (a) { pts[0].x = a.x; pts[0].y = a.y; }
+      if (b) { pts[N-1].x = b.x; pts[N-1].y = b.y; }
+      if (c.dead) c.dead += dt;
+    }
+    for (let i = cables.length - 1; i >= 0; i--)
+      if (cables[i].dead > DROP) cables.splice(i, 1);
+  };
+
+  // ── rendering ────────────────────────────────
+  const drawPlug = (p, q, color) => {
+    const ang = Math.atan2(p.y - q.y, p.x - q.x);
+    pctx.save();
+    pctx.translate(p.x, p.y); pctx.rotate(ang);
+    pctx.fillStyle = color;                    // coloured boot
+    pctx.fillRect(-14, -3.4, 9, 6.8);
+    const met = pctx.createLinearGradient(0, -3, 0, 3);
+    met.addColorStop(0, '#c8c8c0'); met.addColorStop(.5, '#88887e'); met.addColorStop(1, '#3a3a34');
+    pctx.fillStyle = met;                      // metal shaft into the jack
+    pctx.fillRect(-6, -2.6, 10, 5.2);
+    pctx.restore();
+  };
+
+  const strokeRope = (pts, off, style, width) => {
+    pctx.beginPath();
+    pctx.moveTo(pts[0].x, pts[0].y + off);
+    for (let i = 1; i < N - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) / 2;
+      const my = (pts[i].y + pts[i + 1].y) / 2 + off;
+      pctx.quadraticCurveTo(pts[i].x, pts[i].y + off, mx, my);
+    }
+    pctx.lineTo(pts[N-1].x, pts[N-1].y + off);
+    pctx.strokeStyle = style; pctx.lineWidth = width; pctx.stroke();
+  };
+
+  const draw = () => {
+    pctx.clearRect(0, 0, innerWidth, innerHeight);
+    pctx.lineCap = 'round'; pctx.lineJoin = 'round';
+    for (const c of cables) {
+      pctx.save();
+      if (c.dead) pctx.globalAlpha = Math.max(0, 1 - c.dead / DROP);
+      strokeRope(c.pts, 5, 'rgba(0,0,0,.35)', 5);            // cast shadow
+      strokeRope(c.pts, 0, c.color, 4);                       // rubber body
+      strokeRope(c.pts, -1, 'rgba(255,255,255,.22)', 1.1);    // sheen
+      drawPlug(c.pts[0],   c.pts[1],     c.color);
+      drawPlug(c.pts[N-1], c.pts[N-2],   c.color);
+      pctx.restore();
+    }
+  };
+
+  let last = performance.now();
+  const loop = t => {
+    const dt = Math.min(0.033, (t - last) / 1000); last = t;
+    if (cables.length) { step(dt / 2); step(dt / 2); draw(); }
+    else pctx.clearRect(0, 0, innerWidth, innerHeight);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  // ── interaction ──────────────────────────────
+  const getXY = e => e.touches
+    ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+    : { x: e.clientX, y: e.clientY };
+
+  const nearestFreeDest = () => {
+    let best = null, bd = SNAP;
+    for (const id of ['pitch', 'filter']) {
+      if (S.patched[id]) continue;          // occupied
+      const p = jackPos(id);
+      const d = Math.hypot(mouse.x - p.x, mouse.y - p.y);
+      if (d < bd) { bd = d; best = id; }
+    }
+    return best;
+  };
+
+  const nearMgOut = () => {
+    const p = jackPos('mgout');
+    return Math.hypot(mouse.x - p.x, mouse.y - p.y) < SNAP;
+  };
+
+  const onMove = e => {
+    const p = getXY(e); mouse.x = p.x; mouse.y = p.y;
+    if (!dragging) return;
+    e.preventDefault();
+    if (!dragging.to) {          // free end seeks a destination
+      const near = nearestFreeDest();
+      for (const id of ['pitch', 'filter'])
+        jacks[id].classList.toggle('hot', near === id);
+    } else {                     // free end seeks the source
+      jacks.mgout.classList.toggle('hot', nearMgOut());
+    }
+  };
+
+  const onUp = () => {
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('mouseup', onUp);
+    document.removeEventListener('touchend', onUp);
+    if (!dragging) return;
+    for (const id of ['pitch', 'filter', 'mgout']) jacks[id].classList.remove('hot');
+    let connected = false;
+    if (!dragging.to) {
+      const near = nearestFreeDest();
+      if (near) { dragging.to = near; connected = true; }
+    } else if (nearMgOut()) {
+      dragging.from = 'mgout'; connected = true;
+    }
+    if (connected) {
+      S.patched[dragging.to] = true;
+      updatePatchRouting();
+      // Plugging in should be audible: if the attenuator knob
+      // (→PITCH / →FILTER) sits at zero, raise it to a modest
+      // default, knob visual included. Unplugging leaves it alone.
+      const attParam = dragging.to === 'pitch' ? 'lfoPitch' : 'lfoFilter';
+      if (S.params[attParam] === 0) {
+        const attVal = dragging.to === 'pitch' ? 0.15 : 0.35;
+        const knob = document.querySelector(`[data-param="${attParam}"]`);
+        if (knob) setKnobVisual(knob, paramToNorm(knob, attVal));
+        liveUpdate(attParam, attVal);
+      }
+    } else {
+      dragging.dead = 0.0001;               // falls & fades out
+    }
+    dragging = null;
+  };
+
+  const bindDrag = e => {
+    const p = getXY(e); mouse.x = p.x; mouse.y = p.y;
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('mouseup', onUp);
+    document.addEventListener('touchend', onUp);
+  };
+
+  const startFromSource = e => {
+    e.preventDefault(); initAudio();
+    bindDrag(e);
+    const c = {
+      from: 'mgout',
+      to: null,
+      color: PALETTE[(paletteIdx++) % PALETTE.length],
+      pts: makeRope(jackPos('mgout'), mouse),
+      dead: 0,
+    };
+    cables.push(c);
+    dragging = c;
+  };
+  jacks.mgout.addEventListener('mousedown', startFromSource);
+  jacks.mgout.addEventListener('touchstart', startFromSource, { passive: false });
+
+  ['pitch', 'filter'].forEach(id => {
+    const grab = e => {
+      e.preventDefault(); initAudio();
+      bindDrag(e);
+      if (S.patched[id]) {
+        // unplug the existing cable — its free end follows the mouse
+        const c = cables.find(c => c.to === id && !c.dead);
+        if (!c) return;
+        c.to = null;
+        S.patched[id] = false;
+        updatePatchRouting();
+        dragging = c;
+      } else {
+        // start a new cable anchored here, seeking MG OUT
+        const c = {
+          from: null,
+          to: id,
+          color: PALETTE[(paletteIdx++) % PALETTE.length],
+          pts: makeRope(mouse, jackPos(id)),
+          dead: 0,
+        };
+        cables.push(c);
+        dragging = c;
+      }
+    };
+    jacks[id].addEventListener('mousedown', grab);
+    jacks[id].addEventListener('touchstart', grab, { passive: false });
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  KEYBOARD  (top-aligned black keys)
+// ═══════════════════════════════════════════════
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const IS_BLACK   = [false,true,false,true,false,false,true,false,true,false,true,false];
+
+function buildKeyboard() {
+  const wrap = document.getElementById('keysWrap');
+  wrap.innerHTML = '';
+
+  // 37 keys starting from current octave
+  const startMidi = (S.octave + 1) * 12;  // C(S.octave+1)
+  const endMidi   = startMidi + 37;
+
+  const whiteEls = [];
+
+  // 1. render white keys in normal flow
+  for (let midi = startMidi; midi < endMidi; midi++) {
+    if (IS_BLACK[midi % 12]) continue;
+    const div = document.createElement('div');
+    div.className = 'key-w';
+    div.dataset.midi = midi;
+    const oct = Math.floor(midi/12) - 1;
+    if (midi % 12 === 0) {
+      const lbl = document.createElement('span');
+      lbl.className = 'note-lbl';
+      lbl.textContent = `C${oct}`;
+      div.appendChild(lbl);
+    }
+    setupKey(div);
+    wrap.appendChild(div);
+    whiteEls.push({ el: div, midi });
+  }
+
+  // 2. absolutely-position black keys AFTER white keys are in DOM
+  requestAnimationFrame(() => {
+    const wrapRect = wrap.getBoundingClientRect();
+    for (let midi = startMidi; midi < endMidi; midi++) {
+      if (!IS_BLACK[midi % 12]) continue;
+      // Find left and right white neighbours
+      const leftMidi  = midi - 1;
+      const rightMidi = midi + 1;
+      const leftEl  = wrap.querySelector(`.key-w[data-midi="${leftMidi}"]`);
+      const rightEl = wrap.querySelector(`.key-w[data-midi="${rightMidi}"]`);
+      if (!leftEl || !rightEl) continue;
+
+      const lRect = leftEl.getBoundingClientRect();
+      const rRect = rightEl.getBoundingClientRect();
+      const whiteW = lRect.width;
+      const blackW = whiteW * 0.6;
+
+      // Centre of the gap between left and right white key
+      const centre = (lRect.right + rRect.left) / 2 - wrapRect.left;
+      const left   = centre - blackW / 2;
+
+      const div = document.createElement('div');
+      div.className = 'key-b';
+      div.dataset.midi = midi;
+      div.style.left   = left.toFixed(1) + 'px';
+      div.style.width  = blackW.toFixed(1) + 'px';
+      setupKey(div);
+      wrap.appendChild(div);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  ARPEGGIATOR  (KOS-16)
+// ═══════════════════════════════════════════════
+/*
+  Input layer between the keys/MIDI and the voice engine: with the
+  arp ON, pressed keys are collected instead of played and a
+  scheduler triggers noteOn()/noteOff() steps. Timing is clocked
+  by ctx.currentTime — each step re-schedules itself with a delay
+  computed from the audio clock, so it self-corrects and never
+  drifts (lookahead pattern, no free-running setInterval).
+*/
+
+let arpTimer = null, arpGateTimer = null, arpNextTime = 0, arpIdx = 0, arpSounding = null;
+let arpQuantize = null;  // fázový lock (KOS-43): fn(t) → čas nejbližší gridové doby ≥ t, null = free-run
+
+function arpPlayable() { return S.arp.hold ? S.arpLatch : S.arpHeld; }
+
+function arpSequence() {
+  const base = [...arpPlayable()].sort((a, b) => a - b);
+  const seq = [];
+  for (let o = 0; o < S.arp.octaves; o++)
+    for (const n of base) seq.push(n + 12 * o);
+  return seq;
+}
+
+function arpStop() {
+  clearTimeout(arpTimer);     arpTimer = null;
+  clearTimeout(arpGateTimer); arpGateTimer = null;
+  if (arpSounding !== null) { noteOff(arpSounding); arpSounding = null; }
+  arpIdx = 0;
+}
+
+function arpStart() {
+  if (arpTimer || !S.arp.on || !arpPlayable().length) return;
+  initAudio();
+  arpIdx = 0;
+  arpNextTime = S.ctx.currentTime + 0.03;
+  const q = arpQuantize ? arpQuantize(arpNextTime) : null;
+  if (q !== null && q !== undefined) {
+    arpNextTime = q;
+    arpTimer = setTimeout(arpStep, Math.max(0, (arpNextTime - S.ctx.currentTime) * 1000));
+  } else {
+    arpStep();
+  }
+}
+
+function arpStep() {
+  if (!S.arp.on) { arpStop(); return; }
+  const seq = arpSequence();
+  if (!seq.length) { arpStop(); return; }
+
+  const L = seq.length;
+  let note;
+  if      (S.arp.mode === 'random') note = seq[(Math.random() * L) | 0];
+  else if (S.arp.mode === 'up')     note = seq[arpIdx++ % L];
+  else if (S.arp.mode === 'down')   note = seq[L - 1 - (arpIdx++ % L)];
+  else {                            // up-down ping-pong
+    if (L === 1) note = seq[0];
+    else {
+      const period = 2 * L - 2;
+      const k = arpIdx++ % period;
+      note = seq[k < L ? k : period - k];
+    }
+  }
+
+  if (arpSounding !== null) noteOff(arpSounding);
+  noteOn(note, 0.72 + Math.random() * 0.12);
+  arpSounding = note;
+
+  // gate ~62 %: release before the next step
+  const stepDur = 1 / Math.max(0.5, S.params.arpRate || 8);
+  clearTimeout(arpGateTimer);
+  arpGateTimer = setTimeout(() => {
+    if (arpSounding === note) { noteOff(note); arpSounding = null; }
+  }, stepDur * 620);
+
+  arpNextTime += stepDur;
+  if (arpQuantize) {
+    // přichycení na grid: hledá se doba nejblíž arpNextTime (od půlky kroku zpět),
+    // takže se žádná gridová doba nepřeskočí ani nezdvojí; null = grid neběží → free-run
+    const q = arpQuantize(arpNextTime - stepDur * 0.5);
+    if (q !== null && q !== undefined) arpNextTime = q;
+  }
+  arpTimer = setTimeout(arpStep, Math.max(0, (arpNextTime - S.ctx.currentTime) * 1000));
+}
+
+// input layer — all key/MIDI paths go through these
+function inputNoteOn(midi, vel) {
+  if (!S.arp.on) { noteOn(midi, vel); return; }
+  if (S.arp.hold && S.arpHeld.length === 0) S.arpLatch = [];  // new chord replaces the latch
+  if (!S.arpHeld.includes(midi)) S.arpHeld.push(midi);
+  if (S.arp.hold && !S.arpLatch.includes(midi)) S.arpLatch.push(midi);
+  arpStart();
+}
+
+function inputNoteOff(midi) {
+  if (!S.arp.on) { noteOff(midi); return; }
+  const i = S.arpHeld.indexOf(midi);
+  if (i !== -1) S.arpHeld.splice(i, 1);
+  if (!S.arp.hold && !S.arpHeld.length) arpStop();
+}
+
+function syncArpUI() {
+  document.getElementById('arpPower').classList.toggle('active', S.arp.on);
+  document.getElementById('arpHold').classList.toggle('active', S.arp.hold);
+  document.querySelectorAll('#arpModes .arp-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.mode === S.arp.mode));
+  document.querySelectorAll('#arpOcts .arp-btn').forEach(b =>
+    b.classList.toggle('active', +b.dataset.oct === S.arp.octaves));
+}
+
+function initArp() {
+  document.getElementById('arpPower').addEventListener('click', () => {
+    S.arp.on = !S.arp.on;
+    if (!S.arp.on) { arpStop(); S.arpHeld.length = 0; S.arpLatch.length = 0; }
+    syncArpUI();
+  });
+  document.getElementById('arpHold').addEventListener('click', () => {
+    S.arp.hold = !S.arp.hold;
+    if (S.arp.hold) S.arpLatch = [...S.arpHeld];
+    else if (!S.arpHeld.length) arpStop();
+    syncArpUI();
+  });
+  document.querySelectorAll('#arpModes .arp-btn').forEach(b =>
+    b.addEventListener('click', () => { S.arp.mode = b.dataset.mode; syncArpUI(); }));
+  document.querySelectorAll('#arpOcts .arp-btn').forEach(b =>
+    b.addEventListener('click', () => { S.arp.octaves = +b.dataset.oct; syncArpUI(); }));
+  syncArpUI();
+}
+
+function setupKey(el) {
+  const getMidi = () => parseInt(el.dataset.midi);
+  const on  = e => { if (window.isCableDrag?.()) return; e.preventDefault(); const v = 0.68 + Math.random()*.18; inputNoteOn(getMidi(), v); el.classList.add('on'); };
+  const off = e => { e.preventDefault(); inputNoteOff(getMidi()); el.classList.remove('on'); };
+  el.addEventListener('mousedown', on);
+  el.addEventListener('mouseenter', e => { if (e.buttons & 1) on(e); });
+  el.addEventListener('mouseup', off);
+  el.addEventListener('mouseleave', off);
+  el.addEventListener('touchstart', on, {passive:false});
+  el.addEventListener('touchend',   off, {passive:false});
+  el.addEventListener('touchcancel', off, {passive:false});
+}
+
+// Computer keyboard → midi notes  (A=C, W=C#, S=D … K=C)
+const KEYS_MAP = {a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12};
+document.addEventListener('keydown', e => {
+  if (e.repeat || e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA') return;
+  if (e.key==='z') { changeOct(-1); return; }
+  if (e.key==='x') { changeOct( 1); return; }
+  const off = KEYS_MAP[e.key.toLowerCase()]; if (off===undefined) return;
+  const midi = (S.octave+1)*12 + off;
+  inputNoteOn(midi, 0.75);
+  highlight(midi, true);
+});
+document.addEventListener('keyup', e => {
+  const off = KEYS_MAP[e.key.toLowerCase()]; if (off===undefined) return;
+  const midi = (S.octave+1)*12 + off;
+  inputNoteOff(midi);
+  highlight(midi, false);
+});
+function highlight(midi, on) {
+  const el = document.querySelector(`[data-midi="${midi}"]`);
+  if (el) el.classList.toggle('on', on);
+}
+
+// ═══════════════════════════════════════════════
+//  OCTAVE
+// ═══════════════════════════════════════════════
+function changeOct(d) {
+  S.octave = Math.max(0, Math.min(7, S.octave + d));
+  document.getElementById('octDisp').textContent = `C${S.octave}`;
+  allNotesOff();
+  buildKeyboard();  // redraw keyboard at new octave
+}
+document.getElementById('btnOctDn').addEventListener('click', () => changeOct(-1));
+document.getElementById('btnOctUp').addEventListener('click', () => changeOct( 1));
+
+// ═══════════════════════════════════════════════
+//  REALISTIC ROTARY WHEELS  — Canvas 3D cylinder
+// ═══════════════════════════════════════════════
+/*
+  We render the rim of a rubber wheel seen edge-on through a slot.
+  The grip ridges run parallel to the wheel's axis, so they project
+  as straight horizontal bars at full rim width — only vertical
+  position, spacing and lighting foreshorten with rotation.
+
+  Model:
+    - Wheel radius R, rotation angle φ shifts all ridges
+    - Ridge at angle α from the front projects to:
+        y_canvas  = cy − R·sin(α)·0.82     (vertical pos, follows drag)
+        thickness ∝ cos(α)                  (foreshortened near edges)
+    - Only the front hemisphere (cos α > 0) is visible
+
+  Lighting: diffuse cos(α)^0.5 + ambient; specular line on each
+  ridge's upper edge (light from above); static rubber micro-grain.
+*/
+
+function createWheelCanvas(housing, isPitch) {
+  const W  = 46;   // canvas width (CSS px)
+  const H  = 130;  // canvas height  (housing will fit to this)
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const canvas = document.createElement('canvas');
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+  housing.appendChild(canvas);
+
+  const ctx   = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const R     = W * 0.92;          // cylinder radius (wider than canvas → sides clip)
+  const cx    = W / 2;
+  const cy    = H / 2;
+  const GROOVES = 28;              // number of grooves around cylinder
+  const GROOVE_SPACING = (Math.PI * 2) / GROOVES;
+
+  // Accent colour for this wheel
+  const accentH = isPitch ? 30  : 220;   // hue: orange vs blue
+  const accentS = isPitch ? 70  : 60;
+  const accentL = isPitch ? 55  : 50;
+
+  // Static rubber micro-grain — generated once, composited per frame
+  const grain = document.createElement('canvas');
+  grain.width = W * dpr; grain.height = H * dpr;
+  {
+    const gctx = grain.getContext('2d');
+    const img  = gctx.createImageData(grain.width, grain.height);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 128 + (Math.random() - 0.5) * 72;
+      img.data[i] = img.data[i+1] = img.data[i+2] = v;
+      img.data[i+3] = 255;
+    }
+    gctx.putImageData(img, 0, 0);
+  }
+
+  let angle = 0;   // current rotation in radians (0 = neutral)
+
+  function draw(phi) {
+    ctx.clearRect(0, 0, W, H);
+
+    // ── background: dark rubber body ──────────────
+    const bodyGrad = ctx.createLinearGradient(0, 0, W, 0);
+    bodyGrad.addColorStop(0,    'rgb(18,16,12)');
+    bodyGrad.addColorStop(0.35, 'rgb(38,34,28)');
+    bodyGrad.addColorStop(0.5,  'rgb(52,46,38)');
+    bodyGrad.addColorStop(0.65, 'rgb(38,34,28)');
+    bodyGrad.addColorStop(1,    'rgb(14,12,10)');
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // ── edge shadow vignette ──────────────────────
+    const vigLeft  = ctx.createLinearGradient(0, 0, W * 0.28, 0);
+    vigLeft.addColorStop(0, 'rgba(0,0,0,0.7)');
+    vigLeft.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = vigLeft; ctx.fillRect(0, 0, W, H);
+
+    const vigRight = ctx.createLinearGradient(W, 0, W * 0.72, 0);
+    vigRight.addColorStop(0, 'rgba(0,0,0,0.7)');
+    vigRight.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = vigRight; ctx.fillRect(0, 0, W, H);
+
+    // ── grip ridges ──────────────────────────────
+    // Ridges run parallel to the wheel axis, so they project as
+    // straight horizontal bars at full rim width; only vertical
+    // position, spacing and lighting foreshorten with rotation.
+    const rimW = cx * 0.94;   // half-width of visible rim face
+    for (let g = 0; g < GROOVES; g++) {
+      const alpha = phi + g * GROOVE_SPACING;   // angle on cylinder
+      const normA = ((alpha % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+      const front = Math.cos(normA);
+      if (front < 0.02) continue;               // back hemisphere hidden
+
+      const yPos = cy - R * Math.sin(normA) * 0.82;  // vertical projection (surface follows the finger)
+      if (yPos < -8 || yPos > H + 8) continue;
+
+      // Lighting: diffuse cosine + ambient
+      const light  = Math.pow(front, 0.5) * 0.82 + 0.14;
+      const ridgeH = Math.max(1, 2.6 * front);  // apparent half-thickness
+
+      // Rubber ridge body
+      const ridgeGrad = ctx.createLinearGradient(0, yPos - ridgeH, 0, yPos + ridgeH);
+      const bl = Math.round(light * 58);
+      const bm = Math.round(light * 74);
+      ridgeGrad.addColorStop(0,   `rgb(${bl},${Math.round(bl*.9)},${Math.round(bl*.78)})`);
+      ridgeGrad.addColorStop(0.45,`rgb(${bm},${Math.round(bm*.92)},${Math.round(bm*.80)})`);
+      ridgeGrad.addColorStop(0.5, `rgb(${Math.round(light*90)},${Math.round(light*82)},${Math.round(light*68)})`);
+      ridgeGrad.addColorStop(0.55,`rgb(${bm},${Math.round(bm*.92)},${Math.round(bm*.80)})`);
+      ridgeGrad.addColorStop(1,   `rgb(${bl},${Math.round(bl*.9)},${Math.round(bl*.78)})`);
+      ctx.fillStyle = ridgeGrad;
+      ctx.fillRect(cx - rimW, yPos - ridgeH, rimW * 2, ridgeH * 2);
+
+      // Contact shadow under the ridge (groove gap reads darker)
+      ctx.fillStyle = `rgba(0,0,0,${(0.35 * front).toFixed(3)})`;
+      ctx.fillRect(cx - rimW, yPos + ridgeH, rimW * 2, 1.2);
+
+      // Specular catch on the ridge's upper edge — light comes from above,
+      // so ridges facing the viewer & higher on the cylinder catch more
+      const upBias = 1 - Math.max(0, (yPos - cy) / H) * 0.75;
+      const hl = Math.max(0, front - 0.12) * 0.55 * upBias;
+      if (hl > 0.02) {
+        ctx.strokeStyle = `rgba(255,246,224,${hl.toFixed(3)})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(cx - rimW * 0.97, yPos - ridgeH * 0.7);
+        ctx.lineTo(cx + rimW * 0.97, yPos - ridgeH * 0.7);
+        ctx.stroke();
+      }
+    }
+
+    // ── rubber micro-grain (matte texture) ────────
+    ctx.save();
+    ctx.globalAlpha = 0.055;
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.drawImage(grain, 0, 0, W, H);
+    ctx.restore();
+
+    // ── specular highlight stripe ─────────────────
+    const specGrad = ctx.createLinearGradient(0, 0, W, 0);
+    specGrad.addColorStop(0,    'rgba(255,255,240,0)');
+    specGrad.addColorStop(0.40, 'rgba(255,255,240,0)');
+    specGrad.addColorStop(0.50, 'rgba(255,255,240,0.13)');
+    specGrad.addColorStop(0.60, 'rgba(255,255,240,0)');
+    specGrad.addColorStop(1,    'rgba(255,255,240,0)');
+    ctx.fillStyle = specGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // ── reference marker ──────────────────────────
+    // A coloured stripe painted on the rubber — rides the surface
+    // as the wheel rotates (at phi = 0 it sits on the equator)
+    const mAlpha  = ((phi % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+    const mFront  = Math.cos(mAlpha);
+    if (mFront > 0.05) {
+      const markerY = cy - R * Math.sin(mAlpha) * 0.82;
+      const mW = rimW * 0.92;
+      ctx.save();
+      ctx.globalAlpha = Math.pow(mFront, 0.7) * 0.95;
+      ctx.fillStyle   = `hsl(${accentH},${accentS}%,${accentL}%)`;
+      ctx.shadowColor = isPitch ? '#e07010' : '#3060d0';
+      ctx.shadowBlur  = 6;
+      const mH = Math.max(1.2, 2.4 * mFront);
+      ctx.fillRect(cx - mW, markerY - mH, mW * 2, mH * 2);
+      ctx.restore();
+    }
+
+    // ── top / bottom cast shadows inside housing ──
+    const topFade = ctx.createLinearGradient(0, 0, 0, H * 0.22);
+    topFade.addColorStop(0, 'rgba(0,0,0,0.82)');
+    topFade.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = topFade; ctx.fillRect(0, 0, W, H * 0.22);
+
+    const botFade = ctx.createLinearGradient(0, H, 0, H * 0.78);
+    botFade.addColorStop(0, 'rgba(0,0,0,0.82)');
+    botFade.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = botFade; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+  }
+
+  // Expose draw so caller can update rotation
+  return { canvas, draw };
+}
+
+function applyPitchBend() {
+  if (!S.ctx) return;
+  const cents = S.pitchBend * 200;
+  for (const v of S.voices.values()) {
+    v.osc1.detune.setTargetAtTime(
+      S.params.vco1Freq*100 + S.params.vco1Fine + cents,
+      S.ctx.currentTime, .01);
+    if (!v.isNoise)
+      v.osc2.detune.setTargetAtTime(
+        S.params.vco2Freq*100 + S.params.vco2Fine + cents,
+        S.ctx.currentTime, .01);
+  }
+}
+
+function initWheels() {
+  makeRotaryWheel({
+    housingId: 'pitchHousing',
+    isPitch: true,
+    initNorm: 0.5,
+    springsBack: true,
+    onChange: norm => {
+      S.pitchBend = norm * 2 - 1;
+      applyPitchBend();
+    }
+  });
+
+  makeRotaryWheel({
+    housingId: 'modHousing',
+    isPitch: false,
+    initNorm: 0,
+    springsBack: false,
+    onChange: norm => {
+      if (!S.ctx) return;
+      S.lfoGain.gain.setTargetAtTime(
+        (S.params.lfoPitch + norm * 0.5) * 100 * (S.patched.pitch ? 1 : 0),
+        S.ctx.currentTime, .01);
+    }
+  });
+}
+
+function makeRotaryWheel({ housingId, isPitch, initNorm, springsBack, onChange }) {
+  const housing = document.getElementById(housingId);
+  const { canvas, draw } = createWheelCanvas(housing, isPitch);
+
+  // Map norm [0,1] → rotation angle.
+  // We want full travel ≈ ±3 full groove spacings visible
+  const TURNS = Math.PI * 3;
+  let currentNorm = initNorm;
+
+  const normToAngle = n => (n - 0.5) * TURNS * 2;  // centred at 0
+
+  const render = n => {
+    draw(normToAngle(n));
+    onChange(n);
+  };
+
+  // Initial draw after layout
+  requestAnimationFrame(() => render(initNorm));
+
+  let dragging = false, startY = 0, startNorm = initNorm;
+  const getY = e => e.touches ? e.touches[0].clientY : e.clientY;
+
+  const onStart = e => {
+    e.preventDefault();
+    dragging  = true;
+    startY    = getY(e);
+    startNorm = currentNorm;
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('mouseup',   onEnd);
+    document.addEventListener('touchend',  onEnd);
+  };
+
+  const onMove = e => {
+    if (!dragging) return;
+    e.preventDefault();
+    const dy   = startY - getY(e);
+    const norm = Math.max(0, Math.min(1, startNorm + dy / 90));
+    currentNorm = norm;
+    render(norm);
+  };
+
+  const onEnd = () => {
+    if (!dragging) return;
+    dragging = false;
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('mouseup',   onEnd);
+    document.removeEventListener('touchend',  onEnd);
+    if (springsBack) {
+      const from   = currentNorm;
+      const to     = 0.5;
+      const steps  = 22;
+      let   step   = 0;
+      const tick = () => {
+        step++;
+        const t = step / steps;
+        const e = 1 - Math.pow(1 - t, 3);
+        const n = from + (to - from) * e;
+        currentNorm = n;
+        render(n);
+        if (step < steps) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  };
+
+  housing.addEventListener('mousedown',  onStart);
+  housing.addEventListener('touchstart', onStart, { passive: false });
+}
+
+
+// ═══════════════════════════════════════════════
+//  MIDI
+// ═══════════════════════════════════════════════
+function initMIDI() {
+  if (!navigator.requestMIDIAccess) return;
+  navigator.requestMIDIAccess().then(acc => {
+    document.getElementById('midiTxt').textContent = 'MIDI OK';
+    document.getElementById('midiLed').classList.add('on');
+    toast('MIDI CONNECTED');
+    const connect = inp => {
+      inp.onmidimessage = msg => {
+        initAudio();
+        const [st, d1, d2] = msg.data, cmd = st & 0xF0;
+        if (cmd===0x90 && d2>0) { inputNoteOn(d1, d2/127); highlight(d1, true); }
+        else if (cmd===0x80 || (cmd===0x90 && d2===0)) { inputNoteOff(d1); highlight(d1, false); }
+        else if (cmd===0xE0) { const b=((d2<<7)|d1)-8192; S.pitchBend=b/8192; applyPitchBend(); }
+        else if (cmd===0xB0) {
+          if (d1===1) { if(S.lfoFiltGain) S.lfoGain.gain.setTargetAtTime((S.params.lfoPitch+d2/127*.5)*100*(S.patched.pitch?1:0),S.ctx.currentTime,.01); }
+          else if (d1===7) { const v=d2/127; liveUpdate('masterVol',v); const s=document.querySelector('[data-param="masterVol"]'); if(s){setKnobVisual(s,paramToNorm(s,v));} }
+          else if (d1===123||d1===120) allNotesOff();
+        }
+      };
+    };
+    for (const i of acc.inputs.values()) connect(i);
+    acc.onstatechange = e => { if (e.port.type==='input'&&e.port.state==='connected') { connect(e.port); toast(`MIDI: ${e.port.name}`); } };
+  }).catch(() => { document.getElementById('midiTxt').textContent = 'DENIED'; });
+}
+
+// ═══════════════════════════════════════════════
+//  PRESETS
+// ═══════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+//  FACTORY PRESETS  (Robert Miles / Jean-Michel Jarre inspired)
+// ═══════════════════════════════════════════════
+const FACTORY_PRESETS = [
+  // 1 ── "CHILDREN" (Robert Miles — dreamy trance piano)
+  {
+    name: 'CHILDREN',
+    params: {
+      vco1Freq:0,  vco1Fine:0,    vco1PW:0.5,  vco1Level:0.85,
+      vco2Freq:0,  vco2Fine:6,    vco2PW:0.5,  vco2Level:0.35,
+      hpfCutoff:20, lpfCutoff:3200, resonance:1.2, filterEnvAmt:0.22,
+      eg1Attack:0.004, eg1Decay:0.9,  eg1Sustain:0.3, eg1Release:1.2,
+      eg2Attack:0.003, eg2Decay:0.5,  eg2Sustain:0.55, eg2Release:1.8,
+      lfoRate:4.5, lfoPitch:0.03, lfoFilter:0.08,
+      reverbMix:0.45, delayMix:0.18, chorusMix:0.35,
+      masterVol:0.75, glide:0, arpRate:8,
+    },
+    vco1Wave:'triangle', vco2Wave:'sawtooth', lfoWave:'sine', octave:3,
+  },
+
+  // 2 ── "FUGA 1497" (Robert Miles — hypnotic trance bass)
+  {
+    name: 'FUGA 1497',
+    params: {
+      vco1Freq:0,  vco1Fine:0,   vco1PW:0.3,  vco1Level:0.9,
+      vco2Freq:-12, vco2Fine:0,  vco2PW:0.3,  vco2Level:0.6,
+      hpfCutoff:55, lpfCutoff:600, resonance:12, filterEnvAmt:0.7,
+      eg1Attack:0.001, eg1Decay:0.22, eg1Sustain:0.18, eg1Release:0.3,
+      eg2Attack:0.001, eg2Decay:0.18, eg2Sustain:0.0,  eg2Release:0.25,
+      lfoRate:0.3, lfoPitch:0, lfoFilter:0.12,
+      reverbMix:0.1, delayMix:0.22, chorusMix:0.0,
+      masterVol:0.75, glide:0.04, arpRate:8.5,
+    },
+    vco1Wave:'sawtooth', vco2Wave:'sawtooth', lfoWave:'sine', octave:2,
+    // hypnotic bass groove: latched UP arp over 2 octaves rides
+    // the tight filter envelope; slow LFO breath via FILTER cable
+    arp:{ on:true, mode:'up', octaves:2, hold:true },
+    patched:{ pitch:false, filter:true },
+  },
+
+  // 3 ── "DREAMLAND" (Robert Miles — floating pad)
+  {
+    name: 'DREAMLAND',
+    params: {
+      vco1Freq:0,   vco1Fine:0,   vco1PW:0.5,  vco1Level:0.7,
+      vco2Freq:7,   vco2Fine:12,  vco2PW:0.5,  vco2Level:0.55,
+      hpfCutoff:40, lpfCutoff:1800, resonance:2.5, filterEnvAmt:0.15,
+      eg1Attack:0.8, eg1Decay:1.5,  eg1Sustain:0.6, eg1Release:2.0,
+      eg2Attack:0.9, eg2Decay:0.5,  eg2Sustain:0.8, eg2Release:2.5,
+      lfoRate:0.6,  lfoPitch:0.04, lfoFilter:0.2,
+      reverbMix:0.65, delayMix:0.3, chorusMix:0.55,
+      masterVol:0.7, glide:0.12, arpRate:8,
+    },
+    vco1Wave:'sawtooth', vco2Wave:'triangle', lfoWave:'sine', octave:3,
+  },
+
+  // 4 ── "OXYGENE IV" (Jean-Michel Jarre — iconic sweeping lead)
+  {
+    name: 'OXYGENE IV',
+    params: {
+      vco1Freq:0,   vco1Fine:0,    vco1PW:0.45, vco1Level:0.85,
+      vco2Freq:0,   vco2Fine:-8,   vco2PW:0.55, vco2Level:0.5,
+      hpfCutoff:30, lpfCutoff:900, resonance:16, filterEnvAmt:0.85,
+      eg1Attack:0.005, eg1Decay:0.4,  eg1Sustain:0.35, eg1Release:0.6,
+      eg2Attack:0.005, eg2Decay:0.3,  eg2Sustain:0.65, eg2Release:0.5,
+      lfoRate:5.5, lfoPitch:0.04, lfoFilter:0.35,
+      reverbMix:0.3, delayMix:0.0, chorusMix:0.2,
+      masterVol:0.75, glide:0.06, arpRate:8,
+    },
+    vco1Wave:'sawtooth', vco2Wave:'sawtooth', lfoWave:'triangle', octave:3,
+    // cable showcase: both routes plugged — the sweeping wobble
+    // lives and dies with the FILTER cable
+    patched:{ pitch:true, filter:true },
+  },
+
+  // 5 ── "EMINENT 310" (Jean-Michel Jarre — lush string machine)
+  {
+    name: 'EMINENT 310',
+    params: {
+      vco1Freq:0,   vco1Fine:-6,  vco1PW:0.5,  vco1Level:0.75,
+      vco2Freq:0,   vco2Fine:8,   vco2PW:0.5,  vco2Level:0.75,
+      hpfCutoff:140, lpfCutoff:5200, resonance:0.8, filterEnvAmt:0.1,
+      eg1Attack:0.4,  eg1Decay:0.8, eg1Sustain:0.75, eg1Release:1.0,
+      eg2Attack:0.35, eg2Decay:0.4, eg2Sustain:0.85, eg2Release:1.4,
+      lfoRate:4.8, lfoPitch:0.02, lfoFilter:0.06,
+      reverbMix:0.45, delayMix:0.12, chorusMix:0.85,
+      masterVol:0.72, glide:0.0, arpRate:8,
+    },
+    vco1Wave:'sawtooth', vco2Wave:'sawtooth', lfoWave:'sine', octave:3,
+    // no arp — just two detuned saws drowned in chorus (the Solina
+    // trick); gentle shimmer rides both cables
+    patched:{ pitch:true, filter:true },
+  },
+
+  // 6 ── "LASER HARP" (Jean-Michel Jarre — bright pluck)
+  {
+    name: 'LASER HARP',
+    params: {
+      vco1Freq:0,   vco1Fine:0,   vco1PW:0.5,  vco1Level:0.8,
+      vco2Freq:12,  vco2Fine:3,   vco2PW:0.5,  vco2Level:0.4,
+      hpfCutoff:20, lpfCutoff:12000, resonance:4, filterEnvAmt:-0.35,
+      eg1Attack:0.001, eg1Decay:0.55, eg1Sustain:0.0, eg1Release:0.4,
+      eg2Attack:0.001, eg2Decay:0.45, eg2Sustain:0.0, eg2Release:0.35,
+      lfoRate:7.2, lfoPitch:0.0, lfoFilter:0.0,
+      reverbMix:0.55, delayMix:0.22, chorusMix:0.15,
+      masterVol:0.75, glide:0.0, arpRate:13,
+    },
+    vco1Wave:'triangle', vco2Wave:'sine', lfoWave:'sine', octave:4,
+    // arp showcase: fast ping-pong across 3 octaves, latched —
+    // clean pluck, both cables intentionally unplugged
+    arp:{ on:true, mode:'updown', octaves:3, hold:true },
+    patched:{ pitch:false, filter:false },
+  },
+
+  // 7 ── "TOCCATA" (baroque organ — arp plays the melody)
+  {
+    name: 'TOCCATA',
+    params: {
+      vco1Freq:0,   vco1Fine:0,   vco1PW:0.5,  vco1Level:0.8,
+      vco2Freq:12,  vco2Fine:2,   vco2PW:0.5,  vco2Level:0.5,
+      hpfCutoff:20, lpfCutoff:10000, resonance:0.5, filterEnvAmt:0.0,
+      eg1Attack:0.005, eg1Decay:0.1, eg1Sustain:1.0, eg1Release:0.08,
+      eg2Attack:0.004, eg2Decay:0.1, eg2Sustain:1.0, eg2Release:0.09,
+      lfoRate:5.8, lfoPitch:0.03, lfoFilter:0.0,
+      reverbMix:0.5, delayMix:0.15, chorusMix:0.5,
+      masterVol:0.72, glide:0.0, arpRate:7,
+    },
+    vco1Wave:'triangle', vco2Wave:'sine', lfoWave:'sine', octave:3,
+    // organ showcase: hold a chord — latched up-down figure plays
+    // a baroque line; Leslie-ish chorus + church reverb; vibrato
+    // rides the PITCH cable
+    arp:{ on:true, mode:'updown', octaves:1, hold:true },
+    patched:{ pitch:true, filter:false },
+  },
+
+  // 8 ── "ONE AND ONE" (Robert Miles — warm chord pad)
+  {
+    name: 'ONE AND ONE',
+    params: {
+      vco1Freq:0,   vco1Fine:0,   vco1PW:0.5,  vco1Level:0.75,
+      vco2Freq:7,   vco2Fine:-7,  vco2PW:0.5,  vco2Level:0.6,
+      hpfCutoff:30, lpfCutoff:2200, resonance:1.5, filterEnvAmt:0.12,
+      eg1Attack:0.5,  eg1Decay:1.2, eg1Sustain:0.7, eg1Release:1.8,
+      eg2Attack:0.45, eg2Decay:0.5, eg2Sustain:0.8, eg2Release:2.2,
+      lfoRate:0.5, lfoPitch:0.025, lfoFilter:0.1,
+      reverbMix:0.6, delayMix:0.25, chorusMix:0.45,
+      masterVol:0.72, glide:0.08, arpRate:8,
+    },
+    vco1Wave:'sawtooth', vco2Wave:'sawtooth', lfoWave:'sine', octave:3,
+  },
+];
+
+// ═══════════════════════════════════════════════
+//  PRESETS
+// ═══════════════════════════════════════════════
+function buildPresetBank() {
+  const bank = document.getElementById('presetBank');
+  bank.innerHTML = '';
+  S.presets = loadPresets();
+  for (let i = 0; i < 8; i++) {
+    const fp  = FACTORY_PRESETS[i];
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.dataset.slot = i;
+
+    // show factory name under number
+    btn.innerHTML = `<span style="display:block;font-size:11px;line-height:1;">${i+1}</span><span style="display:block;font-size:5.5px;letter-spacing:.3px;color:inherit;margin-top:1px;max-width:36px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${fp.name}</span>`;
+    btn.style.width  = '42px';
+    btn.style.height = '34px';
+    btn.style.flexDirection = 'column';
+
+    if (S.presets[i]) btn.classList.add('has-data');
+    else              btn.classList.add('factory');
+    if (S.activePreset === i) btn.classList.add('active');
+
+    btn.addEventListener('click', () => doLoadPreset(i));
+    btn.addEventListener('contextmenu', e => { e.preventDefault(); showCtxMenu(i, e.clientX, e.clientY); });
+    bank.appendChild(btn);
+  }
+}
+
+function captureState() {
+  return { params:{...S.params}, vco1Wave:S.vco1Wave, vco2Wave:S.vco2Wave, lfoWave:S.lfoWave, octave:S.octave, patched:{...S.patched}, arp:{...S.arp} };
+}
+
+function applyState(st) {
+  if (!st) return;
+  const octaveChanged = st.octave !== undefined && st.octave !== S.octave;
+  Object.assign(S.params, st.params);
+  S.vco1Wave = st.vco1Wave || 'sawtooth';
+  S.vco2Wave = st.vco2Wave || 'square';
+  S.lfoWave  = st.lfoWave  || 'sine';
+  if (st.octave!==undefined) S.octave = st.octave;
+  // patch cables — old presets without the field mean "plugged" (normalled)
+  S.patched = {
+    pitch:  !(st.patched && st.patched.pitch  === false),
+    filter: !(st.patched && st.patched.filter === false),
+  };
+  if (window.syncPatchCables) syncPatchCables();
+  if (S.ctx) updatePatchRouting();
+  // arpeggiator — old presets without the field keep defaults (off)
+  arpStop();
+  S.arp = Object.assign({ on: false, mode: 'up', octaves: 1, hold: false }, st.arp || {});
+  S.arpHeld.length = 0; S.arpLatch.length = 0;
+  syncArpUI();
+  document.querySelectorAll('.knob-svg').forEach(s => {
+    const p = s.dataset.param;
+    if (p && S.params[p]!==undefined) {
+      setKnobVisual(s, paramToNorm(s, S.params[p]));
+      if (S.ctx) liveUpdate(p, S.params[p]);
+    }
+  });
+  document.querySelectorAll('.fader').forEach(f => {
+    const p = f.dataset.param;
+    if (p && S.params[p]!==undefined) {
+      setFaderVisual(f, paramToNorm(f, S.params[p]));
+      if (S.ctx) liveUpdate(p, S.params[p]);
+    }
+  });
+  if (S.ctx && S.lfoNode) S.lfoNode.type = S.lfoWave;
+  document.getElementById('octDisp').textContent = `C${S.octave}`;
+  if (octaveChanged) { allNotesOff(); buildKeyboard(); }
+  // update wave selectors
+  ['wv1','wv2','wvL'].forEach(id => {
+    const key  = id==='wv1'?'vco1Wave':id==='wv2'?'vco2Wave':'lfoWave';
+    const val  = S[key];
+    document.querySelectorAll(`#${id} .wave-btn`).forEach(b => {
+      const active = b.dataset.wave === val;
+      b.classList.toggle('active', active);
+      b.style.color = active ? 'var(--ms-orange)' : 'var(--ms-cream2)';
+    });
+  });
+}
+
+function doSavePreset(slot) {
+  S.presets[slot] = captureState();
+  savePresets();
+  S.activePreset = slot;
+  buildPresetBank();
+  toast(`PRESET ${slot+1} SAVED`);
+}
+function doLoadPreset(slot) {
+  // User save takes priority; fallback to factory
+  const st = S.presets[slot] || FACTORY_PRESETS[slot];
+  if (st) {
+    applyState(st);
+    S.activePreset = slot;
+    buildPresetBank();
+    const name = FACTORY_PRESETS[slot] ? FACTORY_PRESETS[slot].name : String(slot+1);
+    toast(`${slot+1}: ${S.presets[slot] ? 'USER' : name}`);
+  }
+}
+function doClearPreset(slot) {
+  S.presets[slot] = null;
+  savePresets();
+  if (S.activePreset === slot) S.activePreset = null;
+  buildPresetBank();
+  toast(`SLOT ${slot+1} RESET TO FACTORY`);
+}
+function savePresets()  { try { localStorage.setItem('borgstudio_xs20_v1', JSON.stringify(S.presets)); } catch(e) {} }
+function loadPresets()  { try { const d = localStorage.getItem('borgstudio_xs20_v1'); return d ? JSON.parse(d) : Array(8).fill(null); } catch(e) { return Array(8).fill(null); } }
+
+document.getElementById('btnSave').addEventListener('click', () => doSavePreset(S.activePreset ?? 0));
+document.getElementById('btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({presets:S.presets,current:captureState()},null,2)],{type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='ms20web-patch.json'; a.click(); toast('EXPORTED');
+});
+document.getElementById('btnImport').addEventListener('click', () => document.getElementById('fileIn').click());
+document.getElementById('fileIn').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => { try{ const d=JSON.parse(ev.target.result); if(d.presets) S.presets=d.presets; savePresets(); if(d.current) applyState(d.current); buildPresetBank(); toast('IMPORTED'); }catch(e){ toast('IMPORT ERROR'); } };
+  r.readAsText(f); e.target.value='';
+});
+document.getElementById('btnShare').addEventListener('click', () => {
+  const url = location.href.split('?')[0]+'?patch='+encodeURIComponent(btoa(JSON.stringify(captureState())));
+  document.getElementById('shareUrl').value = url;
+  document.getElementById('shareModal').classList.add('show');
+});
+document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('shareModal').classList.remove('show'));
+document.getElementById('btnCopyUrl').addEventListener('click', () => {
+  navigator.clipboard.writeText(document.getElementById('shareUrl').value).then(() => { toast('URL COPIED'); document.getElementById('shareModal').classList.remove('show'); });
+});
+
+// Context menu
+function showCtxMenu(slot, x, y) {
+  S.ctxSlot = slot;
+  const m = document.getElementById('ctxMenu');
+  m.style.left = x+'px'; m.style.top = y+'px';
+  m.classList.add('show');
+}
+document.getElementById('ctxSave').addEventListener('click',  () => { if(S.ctxSlot!==null) doSavePreset(S.ctxSlot);  document.getElementById('ctxMenu').classList.remove('show'); });
+document.getElementById('ctxLoad').addEventListener('click',  () => { if(S.ctxSlot!==null) doLoadPreset(S.ctxSlot);  document.getElementById('ctxMenu').classList.remove('show'); });
+document.getElementById('ctxClear').addEventListener('click', () => { if(S.ctxSlot!==null) doClearPreset(S.ctxSlot); document.getElementById('ctxMenu').classList.remove('show'); });
+document.addEventListener('click', e => { if(!e.target.closest('#ctxMenu')&&!e.target.closest('.preset-btn')) document.getElementById('ctxMenu').classList.remove('show'); });
+
+// Load from URL
+function loadFromURL() {
+  const p = new URLSearchParams(location.search).get('patch');
+  if (p) { try{ applyState(JSON.parse(atob(decodeURIComponent(p)))); toast('PATCH LOADED'); }catch(e){} }
+}
+
+// ═══════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════
+function updateVoiceTxt() {
+  const n = S.voices.size;
+  document.getElementById('voiceTxt').textContent = n + (n===1?' VOICE':' VOICES');
+}
+
+let ledTimer;
+function flashLed() {
+  const led = document.getElementById('midiLed');
+  led.classList.add('on');
+  clearTimeout(ledTimer);
+  ledTimer = setTimeout(() => { if(document.getElementById('midiTxt').textContent!=='MIDI OK') led.classList.remove('on'); }, 80);
+}
+
+let toastT;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// Resize re-positions black keys
+let rzTimer;
+window.addEventListener('resize', () => { clearTimeout(rzTimer); rzTimer = setTimeout(buildKeyboard, 200); });
+
+// ═══════════════════════════════════════════════
+//  STATUS LOOP
+// ═══════════════════════════════════════════════
+const MSGS = ['BORG XS-20 · READY','CLICK KEYS TO PLAY','A-K = C–C  Z/X = OCT','DBLCLICK KNOB = RESET','MIDI KEYBOARD SUPPORTED'];
+let msgI = 0;
+setInterval(() => { document.getElementById('statusBar').textContent = MSGS[msgI=(msgI+1)%MSGS.length]; }, 3500);
+
+// ═══════════════════════════════════════════════
+//  BOG OAK SIDE PANELS  — Canvas procedural
+// ═══════════════════════════════════════════════
+/*
+  Renders dark bog oak (mořený dub) — desaturated grey-brown,
+  almost black, with the anatomy of real quarter/flat-sawn oak:
+  1. Per-pixel growth rings — nested cathedral arches around a
+     virtual pith placed far above/below the panel, distorted
+     by value noise (fBm) so no two rings are parallel
+  2. Medullary ray flecks — small pale lens shapes crossing the
+     rings (the silvery flecks typical of oak)
+  3. Fine micro-grain streaks + one subtle knot
+  4. Cool varnish sheen + edge shadows / neutral edge highlight
+
+  Note: ctx is pre-scaled by devicePixelRatio (initWoodPanels),
+  so vector drawing uses CSS px; the ImageData pass works in
+  device px and maps back through dpr.
+*/
+
+function drawWoodPanel(canvas, side) {
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.width  / dpr;   // CSS px (ctx is scaled by dpr)
+  const H = canvas.height / dpr;
+
+  // Seeded pseudo-random for reproducible texture
+  let seed = side === 'left' ? 42 : 137;
+  const rng = () => { seed = (seed * 1664525 + 1013904223) & 0xffffffff; return (seed >>> 0) / 0xffffffff; };
+
+  // ── value noise (seeded) ──────────────────────
+  const P = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) P[i] = i;
+  for (let i = 255; i > 0; i--) { const j = (rng() * (i + 1)) | 0; const t = P[i]; P[i] = P[j]; P[j] = t; }
+  const hash2 = (x, y) => P[(P[x & 255] + y) & 255] / 255;
+  const sm = t => t * t * (3 - 2 * t);
+  const vnoise = (x, y) => {
+    const ix = Math.floor(x), iy = Math.floor(y), u = sm(x - ix), v = sm(y - iy);
+    const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  const fbm = (x, y) => vnoise(x, y) * 0.55 + vnoise(x * 2.7, y * 2.7) * 0.28 + vnoise(x * 6.1, y * 6.1) * 0.17;
+
+  // ── 1. growth rings (per-pixel, device res) ───
+  // Grain runs along the plank's long (vertical) axis: virtual
+  // pith far to the side → near-vertical ring lines that bow
+  // around an apex = cathedral arches pointing along the panel.
+  const pithX = side === 'left' ? -W * 5.5 : W * 6.5;
+  const pithY = H * (0.25 + rng() * 0.5);
+  const YSQUEEZE = 0.13;        // vertical squeeze → elongated arches
+  // bog oak palette — cold, desaturated, near-black
+  const loR = 19, loG = 14, loB = 11;    // latewood (dark ring line)
+  const hiR = 62, hiG = 53, hiB = 43;    // earlywood (lighter band)
+
+  const img = ctx.createImageData(canvas.width, canvas.height);
+  const data = img.data;
+  for (let dy = 0; dy < canvas.height; dy++) {
+    const y = dy / dpr;
+    for (let dx = 0; dx < canvas.width; dx++) {
+      const x = dx / dpr;
+      // distorted distance to pith → ring coordinate
+      // (noise stretched vertically so the grain wanders slowly
+      //  along the plank instead of swirling)
+      const wob = fbm(x * 0.05, y * 0.009) * 9;
+      const d   = Math.hypot(x - pithX, (y - pithY) * YSQUEEZE) + wob;
+      // ring spacing drifts slowly (4.5–9 px)
+      const spacing = 4.8 + fbm(x * 0.012, y * 0.003) * 4;
+      const frac = (d / spacing) % 1;
+      // latewood = narrow dark band at the end of each ring
+      const lw   = Math.pow(0.5 + 0.5 * Math.sin(frac * Math.PI * 2), 3.2);
+      // large-scale patchiness (staining unevenness of bog oak)
+      const patch = 0.86 + fbm(x * 0.006, y * 0.0035) * 0.26;
+      const t = lw * patch;
+      const i = (dy * canvas.width + dx) * 4;
+      data[i]     = (loR + (hiR - loR) * t) | 0;
+      data[i + 1] = (loG + (hiG - loG) * t) | 0;
+      data[i + 2] = (loB + (hiB - loB) * t) | 0;
+      data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);   // ignores transform → fills device px 1:1
+
+  // ── 2. medullary ray flecks ───────────────────
+  // Pale silvery lenses crossing the rings — rays radiate from
+  // the pith, so here they run horizontal-ish across the grain
+  for (let f = 0; f < 110; f++) {
+    const fx = rng() * W;
+    const fy = rng() * H;
+    const fl = 1.5 + rng() * 4.5;               // half-length
+    const fa = 0.04 + rng() * 0.09;
+    ctx.fillStyle = `rgba(186,172,148,${fa.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy, fl, 0.55 + rng() * 0.5, (rng() - 0.5) * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // ── 3. fine micro-grain ───────────────────────
+  for (let g = 0; g < 200; g++) {
+    const y     = rng() * H;
+    const len   = W * (0.1 + rng() * 0.6);
+    const x0    = rng() * (W - len);
+    const alpha = 0.02 + rng() * 0.05;
+    ctx.beginPath();
+    ctx.moveTo(x0, y);
+    ctx.lineTo(x0 + len, y + (rng() - 0.5) * 1.5);
+    ctx.strokeStyle = rng() > 0.5 ? `rgba(8,5,3,${alpha})` : `rgba(150,138,118,${alpha * 0.6})`;
+    ctx.lineWidth = 0.4 + rng() * 0.5;
+    ctx.stroke();
+  }
+
+  // ── 4. subtle knot ────────────────────────────
+  {
+    const kx = W * (0.25 + rng() * 0.5);
+    const ky = H * (0.2 + rng() * 0.6);
+    const kr = 4 + rng() * 7;
+    const kg = ctx.createRadialGradient(kx, ky, 0, kx, ky, kr * 2.5);
+    kg.addColorStop(0,   'rgba(8,5,3,0.5)');
+    kg.addColorStop(0.4, 'rgba(8,5,3,0.24)');
+    kg.addColorStop(0.7, 'rgba(40,30,20,0.08)');
+    kg.addColorStop(1,   'rgba(0,0,0,0)');
+    ctx.fillStyle = kg;
+    ctx.beginPath();
+    ctx.ellipse(kx, ky, kr * 2.5, kr * 1.6, rng() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // ── 5. varnish sheen (cool, glossy) ───────────
+  const sheen = ctx.createLinearGradient(0, 0, W, 0);
+  if (side === 'left') {
+    sheen.addColorStop(0,    'rgba(245,240,230,0.0)');
+    sheen.addColorStop(0.18, 'rgba(245,240,230,0.16)');
+    sheen.addColorStop(0.35, 'rgba(240,235,225,0.06)');
+    sheen.addColorStop(1,    'rgba(245,240,230,0.0)');
+  } else {
+    sheen.addColorStop(0,    'rgba(245,240,230,0.0)');
+    sheen.addColorStop(0.65, 'rgba(240,235,225,0.06)');
+    sheen.addColorStop(0.82, 'rgba(245,240,230,0.16)');
+    sheen.addColorStop(1,    'rgba(245,240,230,0.0)');
+  }
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, W, H);
+
+  // ── 6. edge shadows ───────────────────────────
+  // top fade
+  const topFade = ctx.createLinearGradient(0, 0, 0, Math.min(H * 0.08, 40));
+  topFade.addColorStop(0, 'rgba(0,0,0,0.55)');
+  topFade.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = topFade;
+  ctx.fillRect(0, 0, W, Math.min(H * 0.08, 40));
+
+  // bottom fade
+  const botFade = ctx.createLinearGradient(0, H, 0, H - Math.min(H * 0.08, 40));
+  botFade.addColorStop(0, 'rgba(0,0,0,0.55)');
+  botFade.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = botFade;
+  ctx.fillRect(0, H - Math.min(H * 0.08, 40), W, Math.min(H * 0.08, 40));
+
+  // inner edge shadow (where wood meets chassis)
+  const innerShadow = ctx.createLinearGradient(
+    side === 'left' ? W : 0, 0,
+    side === 'left' ? W - 10 : 10, 0
+  );
+  innerShadow.addColorStop(0, 'rgba(0,0,0,0.6)');
+  innerShadow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = innerShadow;
+  ctx.fillRect(0, 0, W, H);
+
+  // outer edge highlight
+  const outerHL = ctx.createLinearGradient(
+    side === 'left' ? 0 : W, 0,
+    side === 'left' ? 6 : W - 6, 0
+  );
+  outerHL.addColorStop(0, 'rgba(225,215,195,0.2)');
+  outerHL.addColorStop(1, 'rgba(225,215,195,0)');
+  ctx.fillStyle = outerHL;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function initWoodPanels() {
+  const frame  = document.querySelector('.synth-frame');
+  const left   = document.getElementById('woodLeft');
+  const right  = document.getElementById('woodRight');
+
+  const resize = () => {
+    const H = frame.offsetHeight || 600;
+    const W = 36;
+    [left, right].forEach(c => {
+      c.width  = W * devicePixelRatio;
+      c.height = H * devicePixelRatio;
+      c.style.width  = W + 'px';
+      c.style.height = H + 'px';
+      const ctx = c.getContext('2d');
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+    });
+    drawWoodPanel(left,  'left');
+    drawWoodPanel(right, 'right');
+  };
+
+  // Draw after layout is complete
+  requestAnimationFrame(() => requestAnimationFrame(resize));
+  window.addEventListener('resize', () => { clearTimeout(rzTimer); rzTimer = setTimeout(resize, 200); });
+}
+
+// ═══════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════
+__docReady(() => {
+  buildWaveSelectors();
+  initKnobs();
+  initFaders();
+  initPatchbay();
+  initArp();
+  buildKeyboard();
+  buildPresetBank();
+  initWheels();
+  initMIDI();
+  loadFromURL();
+  initWoodPanels();
+  // Load factory preset 1 (CHILDREN) as default patch
+  if (!new URLSearchParams(location.search).get('patch')) {
+    applyState(FACTORY_PRESETS[0]);
+    S.activePreset = 0;
+    buildPresetBank();
+  }
+});
+
+return {
+  init() { __inits.forEach(f => f()); },
+  setArpRate(v) { S.params.arpRate = Math.min(20, Math.max(1, v)); },
+  getArpRate() { return S.params.arpRate; },
+  setArpQuantizer(fn) { arpQuantize = fn; },
+};
+})();
+
+// ============================================================
+// MODUL: BORG XR-09 Rhythm Composer
+// ============================================================
+const XR09 = (() => {
+const __inits = [];
+const __docReady = fn => __inits.push(fn);
+
+'use strict';
+
+// ============================================================
+// CONSTANTS & STATE
+// ============================================================
+
+const INSTRUMENT_IDS = ['kick', 'snare', 'clap', 'chh', 'ohh', 'ltom', 'mtom', 'htom'];
+
+function emptyPattern() {
+  const o = { accent: new Array(16).fill(false) };
+  INSTRUMENT_IDS.forEach(id => o[id] = new Array(16).fill(false));
+  return o;
+}
+
+const DEFAULT_PARAMS = {
+  masterVol: 0.8,       // vše normalizované 0–1
+  swing: 0,             // 0 = rovný beat, 1 = 75% shuffle
+  compMix: 0.35,        // paralelní komprese: podíl wet větve (0 = bez glue)
+  kickTune: 0.4,
+  kickDecay: 0.5,
+  kickLevel: 0.85,
+  snareTune: 0.5,
+  snareTone: 0.5,
+  snareSnappy: 0.6,
+  snareDecay: 0.4,
+  snareLevel: 0.8,
+  clapDecay: 0.4,
+  clapLevel: 0.8,
+  chhDecay: 0.3,
+  ohhDecay: 0.5,
+  hatLevel: 0.7,
+  tomTune: 0.5,
+  tomDecay: 0.5,
+  tomLevel: 0.8,
+};
+
+const S = {
+  playing: false,
+  tempo: 120,             // BPM (40–240)
+  currentStep: 0,
+  bank: 0,                // aktivní pattern A–D
+  banks: [emptyPattern(), emptyPattern(), emptyPattern(), emptyPattern()],
+  pattern: null,          // živá reference na banks[bank]
+  params: Object.assign({}, DEFAULT_PARAMS),
+};
+S.pattern = S.banks[S.bank];
+
+// Registr nástrojů — sequencer i grid UI se generují odsud
+const INSTRUMENTS = [
+  { id: 'kick',  label: 'BASS DRUM', play: (t, v) => playKick(t, v) },
+  { id: 'snare', label: 'SNARE',     play: (t, v) => playSnare(t, v) },
+  { id: 'clap',  label: 'CLAP',      play: (t, v) => playClap(t, v) },
+  { id: 'chh',   label: 'CLSD HAT',  play: (t, v) => playHat(t, false, v) },
+  { id: 'ohh',   label: 'OPEN HAT',  play: (t, v) => playHat(t, true, v) },
+  { id: 'ltom',  label: 'LOW TOM',   play: (t, v) => playTom(t, 0, v) },
+  { id: 'mtom',  label: 'MID TOM',   play: (t, v) => playTom(t, 1, v) },
+  { id: 'htom',  label: 'HI TOM',    play: (t, v) => playTom(t, 2, v) },
+];
+
+// ============================================================
+// AUDIO ENGINE
+// ============================================================
+
+const A = {
+  ctx: null, master: null, noiseBuf: null, driveCurve: null, openHats: [],
+  lp: null, hp: null, sat: null, comp: null, dry: null, wet: null,   // analog bus + paralelní komprese
+};
+const COMP_MAKEUP = 1.4;   // fixní makeup gain wet větve
+
+function initAudio() {
+  if (A.ctx) {
+    if (A.ctx.state === 'suspended') A.ctx.resume();
+    return;
+  }
+  A.ctx = Studio.getCtx();
+  A.master = A.ctx.createGain();
+  A.master.gain.value = S.params.masterVol;
+  // analog bus: šířka pásma analogového řetězce + jemná saturace „výstupního stupně"
+  A.lp = A.ctx.createBiquadFilter();
+  A.lp.type = 'lowpass';
+  A.lp.frequency.value = 13000;
+  A.hp = A.ctx.createBiquadFilter();
+  A.hp.type = 'highpass';
+  A.hp.frequency.value = 30;
+  A.sat = A.ctx.createWaveShaper();
+  A.sat.curve = makeDriveCurve(1.3);
+  A.sat.oversample = '2x';
+  // paralelní (NY) komprese: dry vždy 100 %, agresivně stlačená wet se přimíchává knobem COMP
+  A.comp = A.ctx.createDynamicsCompressor();
+  A.comp.threshold.value = -24;
+  A.comp.knee.value = 6;
+  A.comp.ratio.value = 8;
+  A.comp.attack.value = 0.002;
+  A.comp.release.value = 0.15;
+  A.dry = A.ctx.createGain();
+  A.wet = A.ctx.createGain();
+  A.wet.gain.value = S.params.compMix * COMP_MAKEUP;
+  A.master.connect(A.lp);
+  A.lp.connect(A.hp);
+  A.hp.connect(A.sat);
+  A.sat.connect(A.dry);
+  A.dry.connect(Studio.bus('drums'));
+  A.sat.connect(A.comp);
+  A.comp.connect(A.wet);
+  A.wet.connect(Studio.bus('drums'));
+  A.noiseBuf = buildNoiseBuffer();
+  A.driveCurve = makeDriveCurve(2.5);
+}
+
+// tanh saturace pro WaveShaper — sdílená curve, node se tvoří per hlas
+function makeDriveCurve(amount) {
+  const n = 1024;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    curve[i] = Math.tanh(amount * x) / Math.tanh(amount);
+  }
+  return curve;
+}
+
+// analogový drift — každý úder je nepatrně jiný (ladění, decay, hlasitost)
+function drift(base, pct) {
+  return base * (1 + (Math.random() * 2 - 1) * pct);
+}
+
+function buildNoiseBuffer() {
+  const len = A.ctx.sampleRate;   // 1 s bílého šumu, sdílený všemi hlasy
+  const buf = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+// Kick po vzoru 909: sinus s pitch envelope + krátký click transient
+function playKick(time, vel = 1) {
+  const t = time !== undefined ? time : A.ctx.currentTime;
+  const p = S.params;
+  const f0 = drift(40 + p.kickTune * 60, 0.015);       // základní ladění 40–100 Hz
+  const dur = drift(0.08 + p.kickDecay * 1.1, 0.05);   // délka doznění 0.08–1.18 s
+  const amp = Math.max(0.001, drift(p.kickLevel * vel, 0.04));
+
+  const osc = A.ctx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(f0 * 3.5, t);
+  osc.frequency.exponentialRampToValueAtTime(f0, t + 0.055);
+  const drive = A.ctx.createWaveShaper();   // saturace = teplejší tělo
+  drive.curve = A.driveCurve;
+  const vca = A.ctx.createGain();
+  vca.gain.setValueAtTime(0, t);
+  vca.gain.linearRampToValueAtTime(amp, t + 0.002);          // analogový attack (žádný digitální cvak)
+  vca.gain.setTargetAtTime(amp * 0.35, t + 0.002, 0.025);    // punch — RC vybíjení
+  vca.gain.setTargetAtTime(0.0001, t + 0.06, dur / 6);       // sub tail
+  osc.connect(drive);
+  drive.connect(vca);
+  vca.connect(A.master);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+
+  const click = A.ctx.createBufferSource();
+  click.buffer = A.noiseBuf;
+  const bp = A.ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 1100;
+  bp.Q.value = 1.2;
+  const cg = A.ctx.createGain();
+  cg.gain.setValueAtTime(amp * 0.6, t);
+  cg.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
+  click.connect(bp);
+  bp.connect(cg);
+  cg.connect(A.master);
+  click.start(t);
+  click.stop(t + 0.03);
+}
+
+// Snare po vzoru 909: dva rozladěné oscilátory (tělo) + šum (snappy)
+function playSnare(time, vel = 1) {
+  const t = time !== undefined ? time : A.ctx.currentTime;
+  const p = S.params;
+  const tune = drift(0.7 + p.snareTune * 0.7, 0.01);
+  const dur = drift(0.09 + p.snareDecay * 0.35, 0.05);
+  const amp = Math.max(0.001, drift(p.snareLevel * vel, 0.04));
+
+  [185, 330].forEach(f => {
+    const osc = A.ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f * tune * 1.7, t);
+    osc.frequency.exponentialRampToValueAtTime(f * tune, t + 0.03);
+    const g = A.ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(amp * 0.5, t + 0.0015);
+    g.gain.setTargetAtTime(0.0001, t + 0.0015, dur * 0.7 / 6);
+    osc.connect(g);
+    g.connect(A.master);
+    osc.start(t);
+    osc.stop(t + dur);
+  });
+
+  const noise = A.ctx.createBufferSource();
+  noise.buffer = A.noiseBuf;
+  const hp = A.ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 400 + p.snareTone * 6000;   // TONE = jas šumu
+  const ng = A.ctx.createGain();
+  const snappy = amp * (0.25 + p.snareSnappy * 0.75);
+  ng.gain.setValueAtTime(0, t);
+  ng.gain.linearRampToValueAtTime(snappy, t + 0.0015);
+  ng.gain.setTargetAtTime(snappy * 0.35, t + 0.0015, 0.012);   // spike
+  ng.gain.setTargetAtTime(0.0001, t + 0.035, dur / 6);         // tail
+  noise.connect(hp);
+  hp.connect(ng);
+  ng.connect(A.master);
+  noise.start(t);
+  noise.stop(t + dur + 0.05);
+
+  // krátký „crack" transient — úder paličky
+  const crack = A.ctx.createBufferSource();
+  crack.buffer = A.noiseBuf;
+  const chp = A.ctx.createBiquadFilter();
+  chp.type = 'highpass';
+  chp.frequency.value = 2200;
+  const cg = A.ctx.createGain();
+  cg.gain.setValueAtTime(amp * 0.8, t);
+  cg.gain.exponentialRampToValueAtTime(0.001, t + 0.012);
+  crack.connect(chp);
+  chp.connect(cg);
+  cg.connect(A.master);
+  crack.start(t);
+  crack.stop(t + 0.02);
+}
+
+// Clap: filtrovaný šum s trojitým retrigger envelope („flam") + dozvuk
+function playClap(time, vel = 1) {
+  const t = time !== undefined ? time : A.ctx.currentTime;
+  const p = S.params;
+  const dur = drift(0.12 + p.clapDecay * 0.45, 0.05);
+  const amp = Math.max(0.001, drift(p.clapLevel * vel, 0.04));
+
+  const noise = A.ctx.createBufferSource();
+  noise.buffer = A.noiseBuf;
+  const bp = A.ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = drift(1150, 0.02);
+  bp.Q.value = 1.6;
+  const g = A.ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  for (let k = 0; k < 3; k++) {
+    const tk = t + k * 0.0095;
+    g.gain.setValueAtTime(amp, tk);
+    g.gain.exponentialRampToValueAtTime(amp * 0.25, tk + 0.008);
+  }
+  g.gain.setValueAtTime(amp * 0.9, t + 0.0285);
+  g.gain.setTargetAtTime(0.0001, t + 0.0285, dur / 6);
+  noise.connect(bp);
+  bp.connect(g);
+  g.connect(A.master);
+  noise.start(t);
+  noise.stop(t + dur + 0.05);
+}
+
+// Hi-hat: šest obdélníkových oscilátorů přes highpass (metalický mix)
+const HAT_RATIOS = [2, 3, 4.16, 5.43, 6.79, 8.21];
+
+function playHat(time, open, vel = 1) {
+  const t = time !== undefined ? time : A.ctx.currentTime;
+  const p = S.params;
+  const dur = drift(open ? 0.15 + p.ohhDecay * 0.55 : 0.025 + p.chhDecay * 0.13, 0.05);
+  const amp = Math.max(0.001, drift(p.hatLevel * vel * 0.55, 0.04));
+
+  if (!open) chokeOpenHats(t);   // closed hat utne znějící open hat
+
+  // bandpass + highpass vytáhne metalický „cink" místo syrového plechu
+  const bp = A.ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 10000;
+  bp.Q.value = 1.1;
+  const hp = A.ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 7500;
+  const g = A.ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(amp * 2.5, t + 0.001);
+  g.gain.setTargetAtTime(amp * 0.8, t + 0.001, 0.004);   // rychlý „cink"
+  g.gain.setTargetAtTime(0.0001, t + 0.01, dur / 6);
+  bp.connect(hp);
+  hp.connect(g);
+  g.connect(A.master);
+
+  HAT_RATIOS.forEach(r => {
+    const osc = A.ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.value = drift(130 * r, 0.004);   // pár centů jinak při každém úderu
+    osc.connect(bp);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  });
+
+  if (open) A.openHats.push({ gain: g, until: t + dur });
+}
+
+function chokeOpenHats(t) {
+  A.openHats = A.openHats.filter(h => {
+    if (h.until > t) {
+      h.gain.gain.cancelScheduledValues(t);
+      h.gain.gain.setTargetAtTime(0.0001, t, 0.004);
+    }
+    return false;
+  });
+}
+
+// Tom: laděný sinus s pomalým pitch dropem
+const TOM_FREQS = [95, 140, 195];
+
+function playTom(time, idx, vel = 1) {
+  const t = time !== undefined ? time : A.ctx.currentTime;
+  const p = S.params;
+  const f0 = drift(TOM_FREQS[idx] * (0.75 + p.tomTune * 0.7), 0.012);
+  const dur = drift((0.18 + p.tomDecay * 0.5) * [1.25, 1, 0.85][idx], 0.05);
+  const amp = Math.max(0.001, drift(p.tomLevel * vel, 0.04));
+
+  const osc = A.ctx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(f0 * 1.5, t);
+  osc.frequency.exponentialRampToValueAtTime(f0 * 0.85, t + dur);
+  const g = A.ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(amp, t + 0.002);
+  g.gain.setTargetAtTime(0.0001, t + 0.002, dur / 6);
+  osc.connect(g);
+  g.connect(A.master);
+  osc.start(t);
+  osc.stop(t + dur + 0.05);
+}
+
+// ============================================================
+// SEQUENCER — lookahead scheduler nad Web Audio clockem
+// ============================================================
+
+const SEQ = {
+  tickMs: 25,        // interval JS ticku
+  aheadSec: 0.1,     // kolik dopředu plánovat do audio clocku
+  nextTime: 0,
+  step: 0,
+  timer: null,
+};
+
+function seqStart() {
+  initAudio();
+  if (S.playing) return;
+  S.playing = true;
+  Studio.notifyTransport(true);
+  document.getElementById('run-led').classList.add('on');
+  SEQ.step = 0;
+  SEQ.nextTime = A.ctx.currentTime + 0.05;
+  SEQ.timer = setInterval(seqTick, SEQ.tickMs);
+}
+
+function seqStop() {
+  if (!S.playing) return;
+  S.playing = false;
+  Studio.notifyTransport(false);
+  document.getElementById('run-led').classList.remove('on');
+  clearInterval(SEQ.timer);
+  SEQ.timer = null;
+  paintCursor(-1);
+}
+
+function seqTick() {
+  while (SEQ.nextTime < A.ctx.currentTime + SEQ.aheadSec) {
+    const stepDur = 60 / S.tempo / 4;   // 16tinové kroky, tempo se čte živě
+    // swing: liché indexy (offbeat 16tiny) se posouvají až o půl kroku (= 75% shuffle);
+    // grid SEQ.nextTime zůstává rovný, offset se přičítá jen při plánování
+    const swingOff = (SEQ.step % 2 === 1) ? S.params.swing * 0.5 * stepDur : 0;
+    scheduleStep(SEQ.step, SEQ.nextTime + swingOff);
+    SEQ.nextTime += stepDur;
+    SEQ.step = (SEQ.step + 1) % 16;
+  }
+}
+
+// fázový lock arpu (KOS-43): čas nejbližší osminové doby gridu ≥ t, null když sequencer neběží.
+// Osminy = sudé 16tinové kroky; swing posouvá jen liché kroky, osminový grid zůstává rovný.
+function seqNextEighth(t) {
+  if (!S.playing) return null;
+  const stepDur = 60 / S.tempo / 4;
+  const eighth = stepDur * 2;
+  const ref = SEQ.nextTime + (SEQ.step % 2 ? stepDur : 0);   // nejbližší naplánovaná sudá 16tina
+  return ref + Math.ceil((t - ref) / eighth - 1e-6) * eighth;
+}
+
+function scheduleStep(step, time) {
+  const vel = S.pattern.accent[step] ? 1 : 0.65;   // accent zvedne velocity kroku
+  INSTRUMENTS.forEach(inst => { if (S.pattern[inst.id][step]) inst.play(time, vel); });
+  if (S.pattern.kick[step]) Studio.duckAt(time);   // sidechain: kick pumpuje synth bus
+  // vizuální kurzor synchronizovaný s audio časem naplánovaného kroku
+  const delayMs = Math.max(0, (time - A.ctx.currentTime) * 1000);
+  setTimeout(() => { if (S.playing) paintCursor(step); }, delayMs);
+}
+
+function paintCursor(step) {
+  S.currentStep = step;
+  document.querySelectorAll('#grid [data-col]').forEach(el => {
+    el.classList.toggle('playing', Number(el.dataset.col) === step);
+  });
+}
+
+// ============================================================
+// UI — KNOBS
+// ============================================================
+
+const KNOB_DEFS = {
+  tempo: {
+    get: () => (S.tempo - 40) / 200,
+    set: v => { S.tempo = Math.round(40 + v * 200); updateTempoDisplay(); },
+  },
+  masterVol: {
+    get: () => S.params.masterVol,
+    set: v => { S.params.masterVol = v; if (A.master) A.master.gain.value = v; },
+  },
+  swing: { get: () => S.params.swing, set: v => S.params.swing = v },
+  compMix: {
+    get: () => S.params.compMix,
+    set: v => { S.params.compMix = v; if (A.wet) A.wet.gain.value = v * COMP_MAKEUP; },
+  },
+  kickTune:  { get: () => S.params.kickTune,  set: v => S.params.kickTune = v },
+  kickDecay: { get: () => S.params.kickDecay, set: v => S.params.kickDecay = v },
+  kickLevel: { get: () => S.params.kickLevel, set: v => S.params.kickLevel = v },
+};
+
+// parametry ostatních nástrojů — get/set přímo do S.params
+['snareTune', 'snareTone', 'snareSnappy', 'snareDecay', 'snareLevel',
+ 'clapDecay', 'clapLevel', 'chhDecay', 'ohhDecay', 'hatLevel',
+ 'tomTune', 'tomDecay', 'tomLevel'].forEach(k => {
+  KNOB_DEFS[k] = { get: () => S.params[k], set: v => S.params[k] = v };
+});
+
+const KNOB_PAINTS = [];
+function paintKnobs() { KNOB_PAINTS.forEach(f => f()); }
+
+function initKnobs() {
+  document.querySelectorAll('.knob').forEach(el => {
+    const def = KNOB_DEFS[el.dataset.param];
+    const paint = () => { el.style.transform = 'rotate(' + (-135 + def.get() * 270) + 'deg)'; };
+    KNOB_PAINTS.push(paint);
+    paint();
+    el.addEventListener('pointerdown', e => {
+      initAudio();
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      let lastY = e.clientY;
+      const move = ev => {
+        const dv = (lastY - ev.clientY) * 0.005;
+        lastY = ev.clientY;
+        def.set(Math.min(1, Math.max(0, def.get() + dv)));
+        paint();
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+      };
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+    });
+  });
+}
+
+function updateTempoDisplay() {
+  document.getElementById('tempo-display').textContent = S.tempo;
+  Studio.notifyTempo(S.tempo);
+}
+
+// ============================================================
+// UI — SEQUENCER GRID
+// ============================================================
+
+const STEP_GROUP_COLORS = ['#d23a2a', '#e07820', '#d9b32a', '#efece1'];
+const GRID_BTNS = {};   // id nástroje -> pole step tlačítek (pro repaint)
+
+function buildGrid() {
+  const grid = document.getElementById('grid');
+
+  const ruler = document.createElement('div');
+  ruler.className = 'ruler';
+  ruler.appendChild(document.createElement('span'));   // mezera nad labely
+  for (let i = 0; i < 16; i++) {
+    const c = document.createElement('span');
+    c.className = 'cell';
+    c.dataset.col = i;
+    c.style.setProperty('--g', STEP_GROUP_COLORS[i >> 2]);
+    c.textContent = i + 1;
+    ruler.appendChild(c);
+  }
+  grid.appendChild(ruler);
+
+  const rows = INSTRUMENTS.concat([{ id: 'accent', label: 'ACCENT' }]);
+  rows.forEach(inst => {
+    const row = document.createElement('div');
+    row.className = 'track';
+    const lab = document.createElement('button');
+    lab.className = 'track-label' + (inst.play ? '' : ' accent');
+    lab.textContent = inst.label;
+    if (inst.play) lab.addEventListener('pointerdown', () => { initAudio(); inst.play(); });
+    row.appendChild(lab);
+    GRID_BTNS[inst.id] = [];
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement('button');
+      b.className = 'gstep' + (inst.play ? '' : ' accent');
+      b.dataset.col = i;
+      b.addEventListener('pointerdown', () => {
+        initAudio();
+        const arr = S.pattern[inst.id];
+        arr[i] = !arr[i];
+        b.classList.toggle('active', arr[i]);
+      });
+      row.appendChild(b);
+      GRID_BTNS[inst.id].push(b);
+    }
+    grid.appendChild(row);
+  });
+}
+
+function paintGrid() {
+  Object.keys(GRID_BTNS).forEach(id => {
+    GRID_BTNS[id].forEach((b, i) => b.classList.toggle('active', S.pattern[id][i]));
+  });
+}
+
+// ============================================================
+// TRANSPORT
+// ============================================================
+
+function initTransport() {
+  document.getElementById('btn-start').addEventListener('pointerdown', seqStart);
+  document.getElementById('btn-stop').addEventListener('pointerdown', seqStop);
+}
+
+// ============================================================
+// PATTERNY & PRESETY (applyState / captureState)
+// ============================================================
+
+function paintBanks() {
+  document.querySelectorAll('.bank').forEach((b, i) => b.classList.toggle('active', i === S.bank));
+}
+
+function initBanks() {
+  const copyBtn = document.getElementById('btn-copy');
+  let copyArm = false;   // COPY čeká na cílový pattern
+  document.querySelectorAll('.bank').forEach((b, i) => {
+    b.addEventListener('pointerdown', () => {
+      initAudio();
+      if (copyArm) {
+        S.banks[i] = JSON.parse(JSON.stringify(S.pattern));
+        copyArm = false;
+        copyBtn.classList.remove('armed');
+      }
+      S.bank = i;
+      S.pattern = S.banks[i];
+      paintBanks();
+      paintGrid();
+    });
+  });
+  copyBtn.addEventListener('pointerdown', () => {
+    copyArm = !copyArm;
+    copyBtn.classList.toggle('armed', copyArm);
+  });
+  paintBanks();
+}
+
+function captureState() {
+  return JSON.parse(JSON.stringify({ tempo: S.tempo, bank: S.bank, params: S.params, banks: S.banks }));
+}
+
+function applyState(preset) {
+  const st = JSON.parse(JSON.stringify(preset));
+  S.tempo = st.tempo;
+  Object.assign(S.params, st.params);
+  S.banks = st.banks;
+  S.bank = st.bank || 0;
+  S.pattern = S.banks[S.bank];
+  if (A.master) A.master.gain.value = S.params.masterVol;
+  if (A.wet) A.wet.gain.value = S.params.compMix * COMP_MAKEUP;
+  updateTempoDisplay();
+  paintKnobs();
+  paintGrid();
+  paintBanks();
+}
+
+// Factory presety — pattern jako string, 'x' = zapnutý krok
+function st16(s) { return Array.from(s, c => c === 'x'); }
+
+function makePattern(rows) {
+  const o = emptyPattern();
+  Object.keys(rows).forEach(k => o[k] = st16(rows[k]));
+  return o;
+}
+
+function makePreset(tempo, tweaks, rows) {
+  return {
+    tempo,
+    bank: 0,
+    params: Object.assign({}, DEFAULT_PARAMS, tweaks),
+    banks: [makePattern(rows), emptyPattern(), emptyPattern(), emptyPattern()],
+  };
+}
+
+const FACTORY = {
+  house: makePreset(124, { swing: 0.2, ohhDecay: 0.55, clapLevel: 0.85 }, {
+    kick:   'x...x...x...x...',
+    clap:   '....x.......x...',
+    chh:    'x...x...x...x...',
+    ohh:    '..x...x...x...x.',
+    accent: 'x...x...x...x...',
+  }),
+  breakbeat: makePreset(102, { swing: 0.35, compMix: 0.5, snareSnappy: 0.75, kickDecay: 0.45 }, {
+    kick:   'x.....x...x.....',
+    snare:  '....x.......x..x',
+    chh:    'x.x.x.x.x.x.x.x.',
+    ohh:    '.......x........',
+    accent: 'x...x.....x.x...',
+  }),
+  jungle: makePreset(165, { swing: 0.15, compMix: 0.45, snareSnappy: 0.8, snareDecay: 0.3, chhDecay: 0.25, kickDecay: 0.35 }, {
+    // klasický amen break: kick 1+1&+3&, snare 2 a 4, ghost noty 2a/3e/4a
+    kick:   'x.x.......x.....',
+    snare:  '....x..x.x..x..x',
+    chh:    'x.x.x.x.x.x.x...',
+    ohh:    '..............x.',
+    accent: 'x...x.......x...',
+  }),
+  electro: makePreset(126, { compMix: 0.2, snareTone: 0.7, tomDecay: 0.6 }, {
+    kick:   'x..x..x...x...x.',
+    clap:   '....x.......x...',
+    chh:    'x.x.x.x.x.x.x.x.',
+    htom:   '.............x..',
+    mtom:   '..............x.',
+    ltom:   '...............x',
+    accent: 'x...x...x...x...',
+  }),
+  techno: makePreset(132, { compMix: 0.25, kickTune: 0.35, kickDecay: 0.6, ohhDecay: 0.4 }, {
+    kick:   'x...x...x...x...',
+    clap:   '....x.......x...',
+    chh:    'x...x...x...x...',
+    ohh:    '..x...x...x...x.',
+    accent: 'x...x...x...x...',
+  }),
+  boombap: makePreset(92, { swing: 0.4, compMix: 0.55, kickTune: 0.3, kickDecay: 0.55, snareTone: 0.4, snareSnappy: 0.65 }, {
+    kick:   'x.....x..x......',
+    snare:  '....x.......x...',
+    chh:    'x.x.x.x.x.x.x.x.',
+    accent: 'x...x.......x...',
+  }),
+  ukgarage: makePreset(130, { swing: 0.5, snareTone: 0.7, snareDecay: 0.3, chhDecay: 0.25 }, {
+    kick:   'x......x..x.....',
+    snare:  '....x.......x...',
+    chh:    '..x...x...x..xx.',
+    accent: 'x...x..x....x...',
+  }),
+  dembow: makePreset(96, { kickDecay: 0.5, snareTone: 0.55, snareDecay: 0.35 }, {
+    kick:   'x...x...x...x...',
+    snare:  '...x..x....x..x.',
+    chh:    'x.x.x.x.x.x.x.x.',
+    accent: 'x...x...x...x...',
+  }),
+  // liquid DnB (styl Technimatic / Alix Perez): two-step, rolling ghost snares
+  liquiddnb: makePreset(172, { swing: 0.1, compMix: 0.5, kickTune: 0.45, kickDecay: 0.35, snareTone: 0.65, snareSnappy: 0.7, snareDecay: 0.35, chhDecay: 0.2 }, {
+    kick:   'x.........x.....',
+    snare:  '....x..x....x..x',
+    chh:    'x.x.x.xxx.x.x...',
+    ohh:    '..............x.',
+    accent: 'x...x.....x.x...',
+  }),
+};
+
+function initPresets() {
+  document.getElementById('preset-select').addEventListener('change', e => {
+    const preset = FACTORY[e.target.value];
+    if (!preset) return;
+    initAudio();
+    applyState(preset);
+  });
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+
+__docReady(() => {
+  buildGrid();
+  initKnobs();
+  initTransport();
+  initBanks();
+  initPresets();
+  updateTempoDisplay();
+});
+
+return {
+  init() { __inits.forEach(f => f()); },
+  start: seqStart,
+  stop: seqStop,
+  isPlaying: () => S.playing,
+  setTempo(t) { S.tempo = Math.min(240, Math.max(40, Math.round(t))); updateTempoDisplay(); paintKnobs(); },
+  getTempo: () => S.tempo,
+  nextEighth: seqNextEighth,
+};
+})();
+
+// ============================================================
+// BOOT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  XS20.init();
+  XR09.init();
+  Studio.init();
+});
+</script>
+</body>
+</html>

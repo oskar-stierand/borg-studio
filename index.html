@@ -124,10 +124,21 @@ body {
 .con-meter {
   width: 12px;
   height: 130px;
-  background: #121214;
   border: 1px solid #333338;
   border-radius: 2px;
   box-shadow: inset 0 2px 6px rgba(0,0,0,.7);
+  position: relative;
+  overflow: hidden;
+  /* zóny: zelená do 80 %, oranžová 80–90, červená 90+ (odshora: 10 % červená, 10 % oranžová) */
+  background:
+    repeating-linear-gradient(180deg, transparent 0 2.6px, #121214 2.6px 3.6px),
+    linear-gradient(180deg, #e03528 0%, #e03528 10%, #f0a020 10%, #f0a020 20%, #37d055 20%, #1d7a34 100%);
+}
+.vu-shutter {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 100%;   /* smyčka meteringu odkrývá zóny zmenšováním */
+  background: #121214;
 }
 .con-fader {
   -webkit-appearance: none;
@@ -153,7 +164,27 @@ body {
 }
 .con-ch-label { font-size: 10px; letter-spacing: 2px; color: #8a877c; }
 .con-ch.master .con-ch-label { color: #f07820; }
-.con-mute-spacer { height: 22px; }
+.con-limit {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #6a675e;
+}
+.con-limit i {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #3a1512;
+  border: 1px solid #552420;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.6);
+}
+.con-limit i.on {
+  background: #e03528;
+  border-color: #ff6a55;
+  box-shadow: 0 0 8px rgba(224,53,40,.8);
+}
 .mix-mute { padding: 4px 10px; font-size: 10px; letter-spacing: 1px; }
 .con-sc { display: flex; flex-direction: column; }
 .con-sc-body { display: flex; gap: 18px; align-items: stretch; flex: 1; }
@@ -202,6 +233,15 @@ body {
   border: 1px solid #333338;
   border-radius: 2px;
   box-shadow: inset 0 2px 6px rgba(0,0,0,.7);
+  position: relative;
+  overflow: hidden;
+}
+.gr-fill {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 0%;   /* útlum ducku odshora dolů, à la Ableton GR */
+  background: linear-gradient(180deg, #f0a020, #c97708);
+  box-shadow: 0 0 6px rgba(240,160,32,.5);
 }
 .con-gr-label { font-size: 9px; letter-spacing: 2px; color: #6a675e; }
 .mix-mute.on {
@@ -1726,7 +1766,7 @@ html { font-size: 14px; }
         <div class="con-channels">
           <div class="con-ch">
             <div class="con-strip">
-              <div class="con-meter" id="vu-synth"></div>
+              <div class="con-meter" id="vu-synth"><i class="vu-shutter"></i></div>
               <input type="range" id="mix-synth" class="con-fader" min="0" max="1.2" step="0.01" value="1">
             </div>
             <button id="mute-synth" class="st-btn mix-mute">MUTE</button>
@@ -1734,7 +1774,7 @@ html { font-size: 14px; }
           </div>
           <div class="con-ch">
             <div class="con-strip">
-              <div class="con-meter" id="vu-drums"></div>
+              <div class="con-meter" id="vu-drums"><i class="vu-shutter"></i></div>
               <input type="range" id="mix-drums" class="con-fader" min="0" max="1.2" step="0.01" value="1">
             </div>
             <button id="mute-drums" class="st-btn mix-mute">MUTE</button>
@@ -1742,10 +1782,10 @@ html { font-size: 14px; }
           </div>
           <div class="con-ch master">
             <div class="con-strip">
-              <div class="con-meter" id="vu-master"></div>
+              <div class="con-meter" id="vu-master"><i class="vu-shutter"></i></div>
               <input type="range" id="mix-master" class="con-fader" min="0" max="1" step="0.01" value="0.85">
             </div>
-            <span class="con-mute-spacer"></span>
+            <span class="con-limit"><i id="limit-led"></i>LIMIT</span>
             <span class="con-ch-label">MASTER</span>
           </div>
         </div>
@@ -1779,7 +1819,7 @@ html { font-size: 14px; }
             <canvas id="sc-env" width="440" height="150"></canvas>
           </div>
           <div class="con-gr">
-            <div class="con-gr-well" id="gr-meter"></div>
+            <div class="con-gr-well" id="gr-meter"><i class="gr-fill"></i></div>
             <span class="con-gr-label">GR</span>
           </div>
         </div>
@@ -2017,11 +2057,59 @@ const Studio = (() => {
     synth.connect(duck);
     duck.connect(master);
     drums.connect(master);
-    buses = { synth, drums, master, limiter, duck };
+    // metering odbočky (KOS-46): post-fader; master pre-limiter — za brick-wallem by červená nikdy nenastala
+    const mkAn = node => { const a = c.createAnalyser(); a.fftSize = 512; node.connect(a); return a; };
+    buses = { synth, drums, master, limiter, duck,
+              anSynth: mkAn(synth), anDrums: mkAn(drums), anMaster: mkAn(master) };
+    startMeters();
     return buses;
   }
 
   function bus(name) { return ensureBuses()[name]; }
+
+  // ---- METERING (KOS-46): jedna rAF smyčka pro VU, GR a LIMIT LED ----
+  let metersOn = false, lastDuckT0 = -1;
+
+  // obálka ducku deterministicky v JS — duck.gain.value při automation v Chromu lže (viz kos-45)
+  function duckGainNow() {
+    if (lastDuckT0 < 0) return 1;
+    const dt = ctx.currentTime - lastDuckT0;
+    if (dt < 0 || dt >= sc.attack + sc.hold + sc.release) return 1;
+    if (dt < sc.attack) return 1 - sc.depth * (dt / sc.attack);
+    if (dt < sc.attack + sc.hold) return 1 - sc.depth;
+    return 1 - sc.depth * (1 - (dt - sc.attack - sc.hold) / sc.release);
+  }
+
+  function startMeters() {
+    if (metersOn) return;
+    metersOn = true;
+    const buf = new Float32Array(512);
+    const shut = {
+      synth:  document.querySelector('#vu-synth .vu-shutter'),
+      drums:  document.querySelector('#vu-drums .vu-shutter'),
+      master: document.querySelector('#vu-master .vu-shutter'),
+    };
+    const grFill = document.querySelector('#gr-meter .gr-fill');
+    const limitLed = document.getElementById('limit-led');
+    const lvl = { synth: 0, drums: 0, master: 0 };
+    const peak = an => {
+      an.getFloatTimeDomainData(buf);
+      let m = 0;
+      for (let i = 0; i < buf.length; i++) { const a = Math.abs(buf[i]); if (a > m) m = a; }
+      return m;
+    };
+    const tick = () => {
+      lvl.synth  = Math.max(peak(buses.anSynth),  lvl.synth  * 0.86);
+      lvl.drums  = Math.max(peak(buses.anDrums),  lvl.drums  * 0.86);
+      lvl.master = Math.max(peak(buses.anMaster), lvl.master * 0.86);
+      for (const k of ['synth', 'drums', 'master'])
+        shut[k].style.height = (100 - Math.min(1, lvl[k]) * 100).toFixed(1) + '%';
+      grFill.style.height = ((1 - duckGainNow()) * 100).toFixed(1) + '%';
+      limitLed.classList.toggle('on', buses.limiter.reduction < -1);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
 
   // ---- SIDECHAIN: kick → duck obálka na synth bus (A/H/R, sample-accurate) ----
   const sc = { depth: 0.5, attack: 0.008, hold: 0.03, release: 0.18 };
@@ -2030,6 +2118,7 @@ const Studio = (() => {
     if (sc.depth <= 0) return;
     const g = ensureBuses().duck.gain;
     const t0 = Math.max(t, ctx.currentTime);
+    lastDuckT0 = t0;   // pro GR metr (KOS-46)
     if (g.cancelAndHoldAtTime) g.cancelAndHoldAtTime(t0);
     else { g.cancelScheduledValues(t0); g.setValueAtTime(1, t0); }
     g.linearRampToValueAtTime(1 - sc.depth, t0 + sc.attack);

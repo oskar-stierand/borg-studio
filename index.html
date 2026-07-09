@@ -1910,8 +1910,14 @@ const Studio = (() => {
   }
 
   // ARP SYNC: arpeggiátor XS-20 běží v osminách studiového tempa
+  // + fázový lock (KOS-43): kroky arpu se přichytávají na osminový grid sequenceru
   function applyArpSync() {
-    if (st.arpSync) XS20.setArpRate(st.bpm / 30);
+    if (st.arpSync) {
+      XS20.setArpRate(st.bpm / 30);
+      XS20.setArpQuantizer(t => XR09.nextEighth(t));
+    } else {
+      XS20.setArpQuantizer(null);
+    }
   }
 
   function notifyTransport(playing) {
@@ -3180,6 +3186,7 @@ function buildKeyboard() {
 */
 
 let arpTimer = null, arpGateTimer = null, arpNextTime = 0, arpIdx = 0, arpSounding = null;
+let arpQuantize = null;  // fázový lock (KOS-43): fn(t) → čas nejbližší gridové doby ≥ t, null = free-run
 
 function arpPlayable() { return S.arp.hold ? S.arpLatch : S.arpHeld; }
 
@@ -3203,7 +3210,13 @@ function arpStart() {
   initAudio();
   arpIdx = 0;
   arpNextTime = S.ctx.currentTime + 0.03;
-  arpStep();
+  const q = arpQuantize ? arpQuantize(arpNextTime) : null;
+  if (q !== null && q !== undefined) {
+    arpNextTime = q;
+    arpTimer = setTimeout(arpStep, Math.max(0, (arpNextTime - S.ctx.currentTime) * 1000));
+  } else {
+    arpStep();
+  }
 }
 
 function arpStep() {
@@ -3237,6 +3250,12 @@ function arpStep() {
   }, stepDur * 620);
 
   arpNextTime += stepDur;
+  if (arpQuantize) {
+    // přichycení na grid: hledá se doba nejblíž arpNextTime (od půlky kroku zpět),
+    // takže se žádná gridová doba nepřeskočí ani nezdvojí; null = grid neběží → free-run
+    const q = arpQuantize(arpNextTime - stepDur * 0.5);
+    if (q !== null && q !== undefined) arpNextTime = q;
+  }
   arpTimer = setTimeout(arpStep, Math.max(0, (arpNextTime - S.ctx.currentTime) * 1000));
 }
 
@@ -4222,6 +4241,7 @@ return {
   init() { __inits.forEach(f => f()); },
   setArpRate(v) { S.params.arpRate = Math.min(20, Math.max(1, v)); },
   getArpRate() { return S.params.arpRate; },
+  setArpQuantizer(fn) { arpQuantize = fn; },
 };
 })();
 
@@ -4610,6 +4630,16 @@ function seqTick() {
   }
 }
 
+// fázový lock arpu (KOS-43): čas nejbližší osminové doby gridu ≥ t, null když sequencer neběží.
+// Osminy = sudé 16tinové kroky; swing posouvá jen liché kroky, osminový grid zůstává rovný.
+function seqNextEighth(t) {
+  if (!S.playing) return null;
+  const stepDur = 60 / S.tempo / 4;
+  const eighth = stepDur * 2;
+  const ref = SEQ.nextTime + (SEQ.step % 2 ? stepDur : 0);   // nejbližší naplánovaná sudá 16tina
+  return ref + Math.ceil((t - ref) / eighth - 1e-6) * eighth;
+}
+
 function scheduleStep(step, time) {
   const vel = S.pattern.accent[step] ? 1 : 0.65;   // accent zvedne velocity kroku
   INSTRUMENTS.forEach(inst => { if (S.pattern[inst.id][step]) inst.play(time, vel); });
@@ -4921,6 +4951,7 @@ return {
   isPlaying: () => S.playing,
   setTempo(t) { S.tempo = Math.min(240, Math.max(40, Math.round(t))); updateTempoDisplay(); paintKnobs(); },
   getTempo: () => S.tempo,
+  nextEighth: seqNextEighth,
 };
 })();
 

@@ -1,6 +1,6 @@
 # KOS-46: Metering — VU kanálů, GR metr sidechainu, LIMIT LED
 
-**Status:** Done (v1.6)
+**Status:** Done (v1.6, PR #3)
 
 ## Popis
 

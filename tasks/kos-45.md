@@ -1,6 +1,6 @@
 # KOS-45: Konzole — mixer + sidechain z lišty do pultu mezi nástroji
 
-**Status:** Done (v1.5)
+**Status:** Done (v1.5, PR #2)
 
 ## Popis
 

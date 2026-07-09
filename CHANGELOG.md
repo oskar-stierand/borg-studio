@@ -4,6 +4,13 @@ Všechny změny jsou řazeny od nejnovějších. Formát vychází z [Keep a Cha
 
 ---
 
+## [1.6] — 2026-07-09
+
+### Přidáno
+- **Metering v CX-4 konzoli (KOS-46)** — VU metry SYNTH/DRUMS/MASTER s barevnými zónami (zelená do 80 %, oranžová 80–90 %, červená 90 %+), LED segmentace, pozvolný dopad peaku; master měřený pre-limiter; GR metr sidechainu (útlum ducku odshora, obálka počítaná deterministicky v JS — `duck.gain.value` v Chromu při automation lže); LIMIT LED svítí při reálné redukci limiteru > 1 dB; vše v jedné rAF smyčce, `AnalyserNode` odbočky bez zásahu do audio grafu
+
+---
+
 ## [1.5] — 2026-07-09
 
 ### Přidáno

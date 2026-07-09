@@ -21,8 +21,8 @@ python3 -m http.server 8409
 - **Sdílený AudioContext** — oba nástroje hrají v jednom audio grafu
 - **Master transport** — jeden RUN/STOP a BPM pro celé studio (master clock je sequencer XR-09)
 - **ARP SYNC s fázovým lockem** — arpeggiátor XS-20 běží v osminách studiového tempa a při běžícím sequenceru se přichytává na jeho osminový grid; tempo lze měnit ze studio lišty i z tempo knobu XR-09, vždy zůstává v sync
-- **Mixer** — sběrnice SYNTH a DRUMS (slider + MUTE), MASTER fader a brick-wall limiter proti clippingu součtu
-- **Sidechain** — každý kick XR-09 stlačí synth sběrnici (klasický ducking); obálka DEPTH / ATT / HOLD / REL plánovaná sample-accurate z clocku sequenceru
+- **CX-4 mixážní pult** — samostatná jednotka mezi nástroji: vertikální fadery SYNTH / DRUMS / MASTER s MUTE, VU metry s barevnými zónami (zelená → oranžová → červená), brick-wall limiter s LIMIT LED proti clippingu součtu
+- **Sidechain** — každý kick XR-09 stlačí synth sběrnici (klasický ducking); knoby DEPTH / ATT / HOLD / REL, displej s duck obálkou a GR metr; obálka plánovaná sample-accurate z clocku sequenceru
 
 ## Historie
 

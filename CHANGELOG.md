@@ -1,67 +1,74 @@
 # Changelog — BORG STUDIO
 
-Všechny změny jsou řazeny od nejnovějších. Formát vychází z [Keep a Changelog](https://keepachangelog.com/).
+All changes are listed newest first. The format follows [Keep a Changelog](https://keepachangelog.com/).
+
+---
+
+## [1.7] — 2026-07-15
+
+### Changed
+- **Repository translated to English (KOS-47)** — README, CHANGELOG, CLAUDE.md, all task files, and all Czech code comments in `index.html` (73 comments); no behavior changes. New language policy: repo content in English, development conversation in Czech.
 
 ---
 
 ## [1.6] — 2026-07-09
 
-### Přidáno
-- **Metering v CX-4 konzoli (KOS-46)** — VU metry SYNTH/DRUMS/MASTER s barevnými zónami (zelená do 80 %, oranžová 80–90 %, červená 90 %+), LED segmentace, pozvolný dopad peaku; master měřený pre-limiter; GR metr sidechainu (útlum ducku odshora, obálka počítaná deterministicky v JS — `duck.gain.value` v Chromu při automation lže); LIMIT LED svítí při reálné redukci limiteru > 1 dB; vše v jedné rAF smyčce, `AnalyserNode` odbočky bez zásahu do audio grafu
+### Added
+- **Metering in the CX-4 console (KOS-46)** — SYNTH/DRUMS/MASTER VU meters with colored zones (green up to 80%, orange 80–90%, red 90%+), LED segmentation, slow peak fall; master measured pre-limiter; sidechain GR meter (duck attenuation from the top, envelope computed deterministically in JS — `duck.gain.value` lies in Chrome during automation); LIMIT LED lights up at real limiter reduction > 1 dB; everything in one rAF loop, `AnalyserNode` taps without touching the audio graph
 
 ---
 
 ## [1.5] — 2026-07-09
 
-### Přidáno
-- **BORG CX-4 MIXING CONSOLE (KOS-45)** — mix a sidechain se přestěhovaly z lišty do vlastní „hardware" jednotky mezi nástroji: MIXER s vertikálními fadery SYNTH/DRUMS/MASTER + MUTE a prázdnými meter wells (metering = KOS-46); SIDECHAIN s knoby DEPTH/ATT/HOLD/REL s číselnými displeji a tmavým displejem živě kreslícím duck obálku; lišta zeštíhlela na transport (RUN/STOP, BPM, ARP SYNC)
+### Added
+- **BORG CX-4 MIXING CONSOLE (KOS-45)** — the mix and sidechain moved from the bar into their own "hardware" unit between the instruments: MIXER with vertical SYNTH/DRUMS/MASTER faders + MUTE and empty meter wells (metering = KOS-46); SIDECHAIN with DEPTH/ATT/HOLD/REL knobs with numeric displays and a dark display live-drawing the duck envelope; the bar slimmed down to transport (RUN/STOP, BPM, ARP SYNC)
 
-### Poznámky
-- Aktuální Chrome tiše zahazuje AudioParam automation eventy v první ~1 s po vzniku AudioContextu a `param.value` nereflektuje běžící automation — GR metr v KOS-46 proto musí číst signál (AnalyserNode), ne `duck.gain.value`
+### Notes
+- Current Chrome silently drops AudioParam automation events in the first ~1 s after the AudioContext is created, and `param.value` doesn't reflect running automation — the GR meter in KOS-46 must therefore read the signal (AnalyserNode), not `duck.gain.value`
 
 ---
 
 ## [1.4] — 2026-07-09
 
-### Změněno
-- **Sync XS-20 upstream v5.7 (KOS-44, PR #1)** — port jediné upstream změny od merge base v5.6: fyzika patch kabelů (gravitace 1600 → 3200 px/s², tlumení 0.955 → 0.98, constraint solver 3 → 4 iterace — kabel má setrvačnost, zhoupne se a usadí)
+### Changed
+- **Sync of XS-20 upstream v5.7 (KOS-44, PR #1)** — port of the single upstream change since the v5.6 merge base: patch cable physics (gravity 1600 → 3200 px/s², damping 0.955 → 0.98, constraint solver 3 → 4 iterations — the cable has inertia, swings once and settles)
 
-### Opraveno
-- **Tažení kabelu přes klaviaturu spouštělo noty** — `setupKey()` přes `window.isCableDrag()` ignoruje myš, dokud je propojka držená (součást upstream v5.7)
+### Fixed
+- **Dragging a cable across the keyboard triggered notes** — `setupKey()` ignores the mouse via `window.isCableDrag()` while a cable is being held (part of upstream v5.7)
 
 ---
 
 ## [1.3] — 2026-07-09
 
-### Přidáno
-- **Fázový lock arpu na master clock (KOS-43)** — při zapnutém ARP SYNC a běžícím sequenceru se kroky arpeggiátoru přichytávají na osminový grid XR-09: nové API `XR09.nextEighth(t)` (čas nejbližší osminové doby gridu, swing grid neovlivňuje) a `XS20.setArpQuantizer(fn)`; bez sequenceru nebo s vypnutým ARP SYNC běží arp free-running jako dřív; změna tempa za běhu → okamžité přichycení na nový grid
+### Added
+- **Arp phase lock onto the master clock (KOS-43)** — with ARP SYNC on and the sequencer running, arpeggiator steps snap to the XR-09 eighth-note grid: new APIs `XR09.nextEighth(t)` (time of the nearest eighth-note grid beat; swing doesn't affect the grid) and `XS20.setArpQuantizer(fn)`; without the sequencer or with ARP SYNC off, the arp runs free as before; a tempo change while running → immediate snap to the new grid
 
 ---
 
 ## [1.2] — 2026-07-08
 
-### Přidáno
-- **Sidechain — kick pumpuje synth bus (KOS-42)** — `duck` GainNode v sérii za synth sběrnicí, obálka DEPTH + Attack/Hold/Release plánovaná sample-accurate v čase kroku (`Studio.duckAt(time)` volaný ze `scheduleStep` XR-09 pro kroky s kickem); UI skupina SIDECHAIN ve studio liště (DEPTH / ATT / HOLD / REL, depth 0 = vypnuto)
+### Added
+- **Sidechain — the kick pumps the synth bus (KOS-42)** — a `duck` GainNode in series after the synth bus, DEPTH + Attack/Hold/Release envelope scheduled sample-accurately at step time (`Studio.duckAt(time)` called from the XR-09 `scheduleStep` for steps with a kick); SIDECHAIN UI group in the studio bar (DEPTH / ATT / HOLD / REL, depth 0 = off)
 
-### Opraveno
-- **Form-state restore prohlížeče** — slidery lišty (sidechain i mixer) se při bootu nastavují z JS stavu, takže navigace zpět nerozhodí hodnoty
+### Fixed
+- **Browser form-state restore** — the bar sliders (sidechain and mixer) are set from JS state at boot, so back-navigation doesn't scramble the values
 
 ---
 
 ## [1.1] — 2026-07-08
 
-### Přidáno
-- **Společný mixer (KOS-41)** — audio graf `synth bus` + `drums bus` → `master` → brick-wall limiter → destination; kanály SYNTH a DRUMS se sliderem a MUTE, MASTER fader; změny gainu s krátkou rampou proti lupancům
+### Added
+- **Shared mixer (KOS-41)** — audio graph `synth bus` + `drums bus` → `master` → brick-wall limiter → destination; SYNTH and DRUMS channels with a slider and MUTE, MASTER fader; gain changes with a short ramp against clicks
 
 ---
 
 ## [1.0] — 2026-07-08
 
-### Přidáno
-- **Bootstrap BORG STUDIO (KOS-40)** — merge samostatných projektů `borg-xs20` (v5.6) a `borg-xr09` do jednoho `index.html`:
-  - CSS obou nástrojů scopované pod `#xs20-app` / `#xr09-app`, JS v IIFE modulech `XS20` a `XR09` s veřejným API
-  - Vrstva `Studio`: jediný sdílený `AudioContext` pro oba enginy
-  - Studio lišta: RUN/STOP (master clock je sequencer XR-09), BPM −/+ s hold-repeat, ARP SYNC toggle
-  - Obousměrná synchronizace tempa: studio BPM ↔ tempo knob XR-09
-  - ARP SYNC: arpeggiátor XS-20 běží v osminách studiového tempa (`arpRate = bpm/30`)
-  - localStorage klíč presetů XS-20 přejmenován na `borgstudio_xs20_v1` (oddělení od standalone)
+### Added
+- **Bootstrap BORG STUDIO (KOS-40)** — merge of the standalone projects `borg-xs20` (v5.6) and `borg-xr09` into one `index.html`:
+  - CSS of both instruments scoped under `#xs20-app` / `#xr09-app`, JS in `XS20` and `XR09` IIFE modules with a public API
+  - The `Studio` layer: a single shared `AudioContext` for both engines
+  - Studio bar: RUN/STOP (the master clock is the XR-09 sequencer), BPM −/+ with hold-repeat, ARP SYNC toggle
+  - Bidirectional tempo synchronization: studio BPM ↔ XR-09 tempo knob
+  - ARP SYNC: the XS-20 arpeggiator runs in eighth notes of the studio tempo (`arpRate = bpm/30`)
+  - XS-20 presets localStorage key renamed to `borgstudio_xs20_v1` (separation from the standalone)

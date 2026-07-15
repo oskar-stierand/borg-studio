@@ -1,29 +1,29 @@
-# KOS-40: Bootstrap BORG STUDIO — merge XS-20 + XR-09 do jednoho souboru
+# KOS-40: Bootstrap BORG STUDIO — merge XS-20 + XR-09 into one file
 
 **Status:** Done (v1.0)
 
-## Popis
+## Description
 
-Založit projekt BORG STUDIO sloučením `borg-xs20` a `borg-xr09` do jednoho `index.html` (single-file, bez buildů) a přidat první integrační vrstvu:
+Create the BORG STUDIO project by merging `borg-xs20` and `borg-xr09` into one `index.html` (single-file, no builds) and add the first integration layer:
 
-- [x] CSS obou nástrojů scopované pod `#xs20-app` / `#xr09-app` (globální zůstává jen `:root`, `html` a studio shell) — žádné kolize ID ani tříd (ověřeno: průnik prázdný)
-- [x] JS obou nástrojů zabalený do IIFE modulů `XS20` a `XR09` s veřejným API; boot přes `init()` místo dvou `DOMContentLoaded`
-- [x] Vrstva `Studio`: jediný sdílený `AudioContext` (oba enginy místo vlastních contextů)
-- [x] Studio lišta (sticky header): RUN/STOP, BPM −/+ s hold-repeat, ARP SYNC toggle
-- [x] Obousměrná synchronizace tempa: studio BPM ↔ tempo knob XR-09; transport LED/tlačítka v sync
-- [x] ARP SYNC: `arpRate = bpm/30` (osminy), default zapnuto
-- [x] localStorage klíč XS-20 presetů přejmenován na `borgstudio_xs20_v1` (oddělení od standalone)
+- [x] CSS of both instruments scoped under `#xs20-app` / `#xr09-app` (only `:root`, `html` and the studio shell stay global) — no ID or class collisions (verified: the intersection is empty)
+- [x] JS of both instruments wrapped in `XS20` and `XR09` IIFE modules with a public API; boot via `init()` instead of two `DOMContentLoaded` handlers
+- [x] The `Studio` layer: a single shared `AudioContext` (both engines use it instead of their own contexts)
+- [x] Studio bar (sticky header): RUN/STOP, BPM −/+ with hold-repeat, ARP SYNC toggle
+- [x] Bidirectional tempo synchronization: studio BPM ↔ XR-09 tempo knob; transport LED/buttons in sync
+- [x] ARP SYNC: `arpRate = bpm/30` (eighth notes), on by default
+- [x] XS-20 presets localStorage key renamed to `borgstudio_xs20_v1` (separation from the standalone)
 
-## Ověřeno (Chrome, localhost)
+## Verified (Chrome, localhost)
 
-- Načtení bez console errors, oba nástroje se vykreslují korektně
-- RUN/STOP ze studio lišty spouští/zastavuje sequencer, LED + tlačítka v sync
-- `XR09.setTempo(140)` → studio displej 140, arpRate 4.67 — celá smyčka funguje
-- AudioContext `running` po uživatelském gestu, sequencer hraje, klik na klávesu synťáku bez chyb
+- Loads without console errors, both instruments render correctly
+- RUN/STOP from the studio bar starts/stops the sequencer, LED + buttons in sync
+- `XR09.setTempo(140)` → studio display 140, arpRate 4.67 — the whole loop works
+- AudioContext `running` after a user gesture, the sequencer plays, clicking a synth key throws no errors
 
-## Poznámky / navazující tasky (kandidáti)
+## Notes / follow-up task candidates
 
-- Společný mixer (kanál synth / kanál drums, master limiter) — enginy zatím jdou přímo na destination
-- Fázový lock arpu na master clock (teď sdílí jen tempo, ne fázi)
-- Studio presety (scéna = patch + pattern + mixer) do localStorage + URL
-- Knob RATE v XS-20 nereflektuje vizuálně hodnotu vnucenou ARP SYNC
+- Shared mixer (synth channel / drums channel, master limiter) — the engines still go straight to destination
+- Arp phase lock onto the master clock (currently they share only tempo, not phase)
+- Studio presets (scene = patch + pattern + mixer) into localStorage + URL
+- The RATE knob in XS-20 doesn't visually reflect the value forced by ARP SYNC

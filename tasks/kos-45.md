@@ -1,31 +1,31 @@
-# KOS-45: Konzole — mixer + sidechain z lišty do pultu mezi nástroji
+# KOS-45: Console — mixer + sidechain from the bar into a desk between the instruments
 
 **Status:** Done (v1.5, PR #2)
 
-## Popis
+## Description
 
-Mix a sidechain jsou dnes titěrné horizontální slidery ve sticky liště. Přesunout je do nové „hardware" sekce **BORG CX-4 CONSOLE** mezi XS-20 a XR-09 (třetí jednotka studia, BORG paleta — tmavá + oranžová, žádný Ableton skin). Funkčně 1:1 s dneškem, mění se jen UI. Vizuální předloha rozložení: Ableton Compressor (knoby s hodnotami, tmavý displej s křivkou).
+The mix and sidechain are currently tiny horizontal sliders in the sticky bar. Move them into a new "hardware" section, **BORG CX-4 CONSOLE**, between XS-20 and XR-09 (the studio's third unit, BORG palette — dark + orange, no Ableton skin). Functionally 1:1 with today, only the UI changes. Visual layout reference: Ableton Compressor (knobs with values, dark display with a curve).
 
-- [ ] Lišta zeštíhlí na transport: RUN/STOP, BPM, ARP SYNC
-- [ ] Nová sekce `#console` mezi nástroji: vlevo MIXER, vpravo SIDECHAIN
-- [ ] MIXER: vertikální fadery SYNTH / DRUMS / MASTER (stejná ID `mix-*`, `mute-*` → JS beze změny), MUTE tlačítka, prázdné meter wells (naplní KOS-46)
-- [ ] SIDECHAIN: knoby DEPTH / ATT / HOLD / REL s číselnými hodnotami (% / ms) místo sliderů, tmavý displej s živě překreslovanou duck obálkou (attack → hold → release lichoběžník), slot pro GR metr (naplní KOS-46)
-- [ ] Knoby jsou nové ve vrstvě Studio (izolace modulů — knoby XS-20/XR-09 jsou uvnitř jejich IIFE), drag vertikálně, hodnoty z JS stavu při bootu
-- [ ] CSS scopované pod `#console` ve studio shell bloku
+- [ ] The bar slims down to transport: RUN/STOP, BPM, ARP SYNC
+- [ ] New `#console` section between the instruments: MIXER on the left, SIDECHAIN on the right
+- [ ] MIXER: vertical SYNTH / DRUMS / MASTER faders (same `mix-*`, `mute-*` IDs → JS unchanged), MUTE buttons, empty meter wells (filled by KOS-46)
+- [ ] SIDECHAIN: DEPTH / ATT / HOLD / REL knobs with numeric values (% / ms) instead of sliders, a dark display live-drawing the duck envelope (attack → hold → release trapezoid), a slot for the GR meter (filled by KOS-46)
+- [ ] The knobs are new in the Studio layer (module isolation — the XS-20/XR-09 knobs live inside their IIFEs), vertical drag, values from JS state at boot
+- [ ] CSS scoped under `#console` in the studio shell block
 
-## Ověřeno (Chrome, localhost)
+## Verified (Chrome, localhost)
 
-- JS syntax check OK; stará ID (`sc-*` slidery, `#studio-sc`, `#studio-mixer`) odstraněna, všechna nová ID přítomna
-- Studio se načte bez console errors, pult se vykresluje mezi nástroji, lišta jen transport
-- Knoby: drag mění hodnotu a živě překresluje obálku (DEPTH 50→80→50 % ověřeno pointer eventy)
-- MUTE: gain rampou na 0 a zpět; fadery jedou přes nezměněný `applyMix`
-- Sidechain s novými knoby duckuje (AnalyserNode na duck výstupu: dip přesně 1−depth)
+- JS syntax check OK; old IDs (`sc-*` sliders, `#studio-sc`, `#studio-mixer`) removed, all new IDs present
+- The studio loads without console errors, the desk renders between the instruments, the bar is transport-only
+- Knobs: dragging changes the value and live-redraws the envelope (DEPTH 50→80→50% verified with pointer events)
+- MUTE: gain ramps to 0 and back; the faders drive the unchanged `applyMix`
+- The sidechain ducks with the new knobs (AnalyserNode on the duck output: dip exactly 1−depth)
 
-## Poznatek z testování (pro KOS-46)
+## Testing insight (for KOS-46)
 
-Aktuální Chrome tiše zahazuje AudioParam automation eventy naplánované v první ~1 s po vzniku AudioContextu a `param.value` spolehlivě nereflektuje běžící automation. Reálný dopad na sidechain: nanejvýš první kick první session (context vzniká až user gestem). Důsledek pro KOS-46: **GR metr číst z AnalyserNode (signál), ne z `duck.gain.value`.**
+Current Chrome silently drops AudioParam automation events scheduled in the first ~1 s after the AudioContext is created, and `param.value` doesn't reliably reflect running automation. Real impact on the sidechain: at most the first kick of the first session (the context is created on a user gesture). Consequence for KOS-46: **read the GR meter from an AnalyserNode (the signal), not from `duck.gain.value`.**
 
-## Mimo rozsah
+## Out of scope
 
 - Metering (VU, GR, LIMIT LED) — KOS-46
-- Jakékoli změny audio grafu či chování (`Studio.duckAt`, `applyMix` beze změny)
+- Any changes to the audio graph or behavior (`Studio.duckAt`, `applyMix` unchanged)

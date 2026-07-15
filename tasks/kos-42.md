@@ -1,20 +1,20 @@
-# KOS-42: Sidechain — kick pumpuje synth bus, plná A/H/R obálka
+# KOS-42: Sidechain — the kick pumps the synth bus, full A/H/R envelope
 
 **Status:** Done (v1.2)
 
-## Popis
+## Description
 
-Klasický studiový ducking: každý úder BASS DRUM z XR-09 stlačí synth sběrnici. Web Audio nemá externí sidechain vstup kompresoru — místo envelope followeru se obálka plánuje sample-accurate v čase kroku (XR-09 scheduler zná audio čas každého kicku dopředu).
+Classic studio ducking: every BASS DRUM hit from XR-09 compresses the synth bus. Web Audio has no external compressor sidechain input — instead of an envelope follower, the envelope is scheduled sample-accurately at step time (the XR-09 scheduler knows the audio time of every kick in advance).
 
-- [x] `duck` GainNode v sérii za synth bus (mixer volume a ducking si nelezou do parametrů)
-- [x] `Studio.duckAt(time)`: obálka DEPTH + Attack/Hold/Release přes rampy (`cancelAndHoldAtTime` → linear ramp dolů → hold → linear ramp zpět)
-- [x] Trigger: `scheduleStep` XR-09 volá `Studio.duckAt(time)` pro kroky s aktivním kickem (jediný zásah do enginu)
-- [x] UI ve studio liště: skupina SIDECHAIN — slidery DEPTH / ATT / HOLD / REL (depth 0 = vypnuto)
-- [x] Slidery lišty (SC i mixer) se při bootu nastavují z JS stavu — obrana proti form-state restore prohlížeče (ten při navigaci obnovuje hodnoty podle pořadí inputů v dokumentu a fires no events)
+- [x] `duck` GainNode in series after the synth bus (mixer volume and ducking don't step on each other's parameters)
+- [x] `Studio.duckAt(time)`: DEPTH + Attack/Hold/Release envelope via ramps (`cancelAndHoldAtTime` → linear ramp down → hold → linear ramp back)
+- [x] Trigger: the XR-09 `scheduleStep` calls `Studio.duckAt(time)` for steps with an active kick (the only touch inside the engine)
+- [x] UI in the studio bar: SIDECHAIN group — DEPTH / ATT / HOLD / REL sliders (depth 0 = off)
+- [x] The bar sliders (SC and mixer) are set from JS state at boot — a defense against browser form-state restore (on navigation it restores values by input order in the document and fires no events)
 
-Ověřeno v Chromu: izolovaná obálka klid 1 → dno 0.5 (= 1−depth) → lineární návrat ~180 ms → 1; se sequencerem (House 4/4, 124 BPM) 4 kick triggery za 2 s; bez console errors.
+Verified in Chrome: isolated envelope idle 1 → floor 0.5 (= 1−depth) → linear return ~180 ms → 1; with the sequencer (House 4/4, 124 BPM) 4 kick triggers in 2 s; no console errors.
 
-## Mimo rozsah
+## Out of scope
 
-- Jiné triggery než kick (celý drum bus, accent) — případný budoucí task
-- Ukládání nastavení do presetů (patří do studio presetů)
+- Triggers other than the kick (whole drum bus, accent) — a possible future task
+- Storing the settings in presets (belongs to studio presets)

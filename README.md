@@ -1,29 +1,29 @@
 # BORG STUDIO
 
-Single-file webové studio spojující dva nástroje řady BORG do jednoho ultimátního nástroje:
+A single-file web studio combining two instruments of the BORG family into one ultimate machine:
 
-- **BORG XS-20** — semi-modulární syntezátor (VCO → VCF → VCA, patchbay, arpeggiátor, efekty, MIDI)
-- **BORG XR-09** — Rhythm Composer, plně syntetizovaná drum machine ve stylu TR-909
+- **BORG XS-20** — semi-modular synthesizer (VCO → VCF → VCA, patchbay, arpeggiator, effects, MIDI)
+- **BORG XR-09** — Rhythm Composer, a fully synthesized TR-909-style drum machine
 
-Vše v jediném `index.html` — žádný build, žádné závislosti, čisté Web Audio API.
+All in a single `index.html` — no build, no dependencies, pure Web Audio API.
 
-## Spuštění
+## Getting started
 
 ```bash
 python3 -m http.server 8409
 # → http://localhost:8409
 ```
 
-(Nebo prostě otevři `index.html` v Chromu.)
+(Or just open `index.html` in Chrome.)
 
-## Co studio přidává
+## What the studio adds
 
-- **Sdílený AudioContext** — oba nástroje hrají v jednom audio grafu
-- **Master transport** — jeden RUN/STOP a BPM pro celé studio (master clock je sequencer XR-09)
-- **ARP SYNC s fázovým lockem** — arpeggiátor XS-20 běží v osminách studiového tempa a při běžícím sequenceru se přichytává na jeho osminový grid; tempo lze měnit ze studio lišty i z tempo knobu XR-09, vždy zůstává v sync
-- **CX-4 mixážní pult** — samostatná jednotka mezi nástroji: vertikální fadery SYNTH / DRUMS / MASTER s MUTE, VU metry s barevnými zónami (zelená → oranžová → červená), brick-wall limiter s LIMIT LED proti clippingu součtu
-- **Sidechain** — každý kick XR-09 stlačí synth sběrnici (klasický ducking); knoby DEPTH / ATT / HOLD / REL, displej s duck obálkou a GR metr; obálka plánovaná sample-accurate z clocku sequenceru
+- **Shared AudioContext** — both instruments play in one audio graph
+- **Master transport** — a single RUN/STOP and BPM for the whole studio (the master clock is the XR-09 sequencer)
+- **ARP SYNC with phase lock** — the XS-20 arpeggiator runs in eighth notes of the studio tempo and, while the sequencer is running, snaps to its eighth-note grid; tempo can be changed from the studio bar or the XR-09 tempo knob and always stays in sync
+- **CX-4 mixing console** — a standalone unit between the instruments: vertical SYNTH / DRUMS / MASTER faders with MUTE, VU meters with colored zones (green → orange → red), brick-wall limiter with a LIMIT LED against sum clipping
+- **Sidechain** — every XR-09 kick compresses the synth bus (classic ducking); DEPTH / ATT / HOLD / REL knobs, a display with the duck envelope and a GR meter; the envelope is scheduled sample-accurately from the sequencer clock
 
-## Historie
+## History
 
-Studio v1.0 vzniklo sloučením samostatných projektů `borg-xs20` a `borg-xr09` (07/2026). Od v1.0 se vyvíjí nezávisle — viz `CHANGELOG.md` pro historii verzí, `CLAUDE.md` pro architekturu a konvence, `tasks/` pro plán práce (kos-40+).
+Studio v1.0 was born by merging the standalone projects `borg-xs20` and `borg-xr09` (07/2026). Since v1.0 it evolves independently — see `CHANGELOG.md` for version history, `CLAUDE.md` for architecture and conventions, and `tasks/` for the work plan (kos-40+).

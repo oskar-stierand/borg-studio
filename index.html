@@ -129,7 +129,7 @@ body {
   box-shadow: inset 0 2px 6px rgba(0,0,0,.7);
   position: relative;
   overflow: hidden;
-  /* zóny: zelená do 80 %, oranžová 80–90, červená 90+ (odshora: 10 % červená, 10 % oranžová) */
+  /* zones: green up to 80%, orange 80–90, red 90+ (from the top: 10% red, 10% orange) */
   background:
     repeating-linear-gradient(180deg, transparent 0 2.6px, #121214 2.6px 3.6px),
     linear-gradient(180deg, #e03528 0%, #e03528 10%, #f0a020 10%, #f0a020 20%, #37d055 20%, #1d7a34 100%);
@@ -137,7 +137,7 @@ body {
 .vu-shutter {
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 100%;   /* smyčka meteringu odkrývá zóny zmenšováním */
+  height: 100%;   /* the metering loop reveals the zones by shrinking */
   background: #121214;
 }
 .con-fader {
@@ -239,7 +239,7 @@ body {
 .gr-fill {
   position: absolute;
   top: 0; left: 0; right: 0;
-  height: 0%;   /* útlum ducku odshora dolů, à la Ableton GR */
+  height: 0%;   /* duck attenuation from the top down, à la Ableton GR */
   background: linear-gradient(180deg, #f0a020, #c97708);
   box-shadow: 0 0 6px rgba(240,160,32,.5);
 }
@@ -1125,7 +1125,7 @@ html { font-size: 14px; }
   }
 
 
-  /* ===== ŠASI ===== */
+  /* ===== CHASSIS ===== */
   #xr09-app #machine {
     width: 1080px;
     background: linear-gradient(175deg, #dcd9d0 0%, #cdcac0 55%, #c2bfb4 100%);
@@ -1136,7 +1136,7 @@ html { font-size: 14px; }
   }
 
 
-  /* ===== HORNÍ BRANDING ===== */
+  /* ===== TOP BRANDING ===== */
   #xr09-app #header {
     display: flex;
     align-items: baseline;
@@ -1163,7 +1163,7 @@ html { font-size: 14px; }
   }
 
 
-  /* ===== PANEL S MODULY ===== */
+  /* ===== MODULE PANEL ===== */
   #xr09-app #panel,
 #xr09-app #panel2 {
     display: flex;
@@ -1211,7 +1211,7 @@ html { font-size: 14px; }
   }
 
 
-  /* ===== KNOBY ===== */
+  /* ===== KNOBS ===== */
   #xr09-app .knob-unit {
     display: flex;
     flex-direction: column;
@@ -1283,7 +1283,7 @@ html { font-size: 14px; }
   #xr09-app .led-dot.on { background: #ff2e18; box-shadow: 0 0 10px rgba(255,46,24,.9); }
 
 
-  /* ===== PATTERN & PRESETY ===== */
+  /* ===== PATTERN & PRESETS ===== */
   #xr09-app .pattern-body { gap: 8px; }
 
   #xr09-app .bank,
@@ -1318,7 +1318,7 @@ html { font-size: 14px; }
   }
 
 
-  /* ===== TEMPO DISPLEJ ===== */
+  /* ===== TEMPO DISPLAY ===== */
   #xr09-app #tempo-display {
     background: #120c0a;
     color: #ff4a26;
@@ -2020,7 +2020,7 @@ html { font-size: 14px; }
 
 <script>
 // ============================================================
-// STUDIO — sdílený AudioContext + transport (master clock)
+// STUDIO — shared AudioContext + transport (master clock)
 // ============================================================
 const Studio = (() => {
   let ctx = null;
@@ -2053,11 +2053,11 @@ const Studio = (() => {
     const drums = c.createGain();
     synth.gain.value = mix.muteSynth ? 0 : mix.synth;
     drums.gain.value = mix.muteDrums ? 0 : mix.drums;
-    const duck = c.createGain();   // sidechain v sérii za synth bus — nesahá na mixer gain
+    const duck = c.createGain();   // sidechain in series after the synth bus — doesn't touch the mixer gain
     synth.connect(duck);
     duck.connect(master);
     drums.connect(master);
-    // metering odbočky (KOS-46): post-fader; master pre-limiter — za brick-wallem by červená nikdy nenastala
+    // metering taps (KOS-46): post-fader; master pre-limiter — past the brick wall the red zone would never light up
     const mkAn = node => { const a = c.createAnalyser(); a.fftSize = 512; node.connect(a); return a; };
     buses = { synth, drums, master, limiter, duck,
               anSynth: mkAn(synth), anDrums: mkAn(drums), anMaster: mkAn(master) };
@@ -2067,10 +2067,10 @@ const Studio = (() => {
 
   function bus(name) { return ensureBuses()[name]; }
 
-  // ---- METERING (KOS-46): jedna rAF smyčka pro VU, GR a LIMIT LED ----
+  // ---- METERING (KOS-46): a single rAF loop for VU, GR and the LIMIT LED ----
   let metersOn = false, lastDuckT0 = -1;
 
-  // obálka ducku deterministicky v JS — duck.gain.value při automation v Chromu lže (viz kos-45)
+  // duck envelope computed deterministically in JS — duck.gain.value lies during automation in Chrome (see kos-45)
   function duckGainNow() {
     if (lastDuckT0 < 0) return 1;
     const dt = ctx.currentTime - lastDuckT0;
@@ -2111,7 +2111,7 @@ const Studio = (() => {
     requestAnimationFrame(tick);
   }
 
-  // ---- SIDECHAIN: kick → duck obálka na synth bus (A/H/R, sample-accurate) ----
+  // ---- SIDECHAIN: kick → duck envelope on the synth bus (A/H/R, sample-accurate) ----
   const sc = { depth: 0.5, attack: 0.008, hold: 0.03, release: 0.18 };
 
   function duckAt(t) {
@@ -2128,14 +2128,14 @@ const Studio = (() => {
 
   function applyMix() {
     if (!buses) return;
-    const setGain = (node, v) => node.gain.setTargetAtTime(v, ctx.currentTime, 0.015); // rampa proti lupancům
+    const setGain = (node, v) => node.gain.setTargetAtTime(v, ctx.currentTime, 0.015); // ramp against clicks
     setGain(buses.synth,  mix.muteSynth ? 0 : mix.synth);
     setGain(buses.drums,  mix.muteDrums ? 0 : mix.drums);
     setGain(buses.master, mix.master);
   }
 
-  // ARP SYNC: arpeggiátor XS-20 běží v osminách studiového tempa
-  // + fázový lock (KOS-43): kroky arpu se přichytávají na osminový grid sequenceru
+  // ARP SYNC: the XS-20 arpeggiator runs in eighth notes of the studio tempo
+  // + phase lock (KOS-43): arp steps snap to the sequencer's eighth-note grid
   function applyArpSync() {
     if (st.arpSync) {
       XS20.setArpRate(st.bpm / 30);
@@ -2158,7 +2158,7 @@ const Studio = (() => {
     applyArpSync();
   }
 
-  // tlačítko s opakováním při podržení
+  // button with hold-repeat
   function hookHold(btn, fn) {
     let t = null, r = null;
     const start = e => { e.preventDefault(); fn(); t = setTimeout(() => { r = setInterval(fn, 60); }, 400); };
@@ -2184,7 +2184,7 @@ const Studio = (() => {
 
     const hookChannel = (slId, muteId, volKey, muteKey) => {
       const sl = document.getElementById(slId);
-      sl.value = mix[volKey];   // JS stav je zdroj pravdy — brání form-state restore prohlížeče
+      sl.value = mix[volKey];   // JS state is the source of truth — guards against browser form-state restore
       sl.addEventListener('input', () => { mix[volKey] = +sl.value; applyMix(); });
       if (muteId) {
         const m = document.getElementById(muteId);
@@ -2195,7 +2195,7 @@ const Studio = (() => {
     hookChannel('mix-drums',  'mute-drums', 'drums',  'muteDrums');
     hookChannel('mix-master', null,         'master', null);
 
-    // SIDECHAIN knoby + displej duck obálky (KOS-45)
+    // SIDECHAIN knobs + duck envelope display (KOS-45)
     const drawScEnv = () => {
       const c = document.getElementById('sc-env');
       const g = c.getContext('2d');
@@ -2224,7 +2224,7 @@ const Studio = (() => {
       const root = document.getElementById(id);
       const ind = root.querySelector('.con-knob-ind');
       const val = root.querySelector('.con-knob-val');
-      const paint = () => {   // JS stav je zdroj pravdy (žádný input → žádný form-state restore)
+      const paint = () => {   // JS state is the source of truth (no input → no form-state restore)
         ind.setAttribute('transform', `rotate(${-135 + (sc[key] - min) / (max - min) * 270} 22 22)`);
         val.textContent = fmt(sc[key]);
       };
@@ -2256,7 +2256,7 @@ const Studio = (() => {
 })();
 
 // ============================================================
-// MODUL: BORG XS-20 Synthesizer
+// MODULE: BORG XS-20 Synthesizer
 // ============================================================
 const XS20 = (() => {
 const __inits = [];
@@ -3458,7 +3458,7 @@ function buildKeyboard() {
 */
 
 let arpTimer = null, arpGateTimer = null, arpNextTime = 0, arpIdx = 0, arpSounding = null;
-let arpQuantize = null;  // fázový lock (KOS-43): fn(t) → čas nejbližší gridové doby ≥ t, null = free-run
+let arpQuantize = null;  // phase lock (KOS-43): fn(t) → time of the nearest grid beat ≥ t, null = free-run
 
 function arpPlayable() { return S.arp.hold ? S.arpLatch : S.arpHeld; }
 
@@ -3523,8 +3523,8 @@ function arpStep() {
 
   arpNextTime += stepDur;
   if (arpQuantize) {
-    // přichycení na grid: hledá se doba nejblíž arpNextTime (od půlky kroku zpět),
-    // takže se žádná gridová doba nepřeskočí ani nezdvojí; null = grid neběží → free-run
+    // grid snapping: find the beat nearest to arpNextTime (looking back from half a step),
+    // so no grid beat is skipped or doubled; null = grid not running → free-run
     const q = arpQuantize(arpNextTime - stepDur * 0.5);
     if (q !== null && q !== undefined) arpNextTime = q;
   }
@@ -4288,7 +4288,7 @@ setInterval(() => { document.getElementById('statusBar').textContent = MSGS[msgI
 //  BOG OAK SIDE PANELS  — Canvas procedural
 // ═══════════════════════════════════════════════
 /*
-  Renders dark bog oak (mořený dub) — desaturated grey-brown,
+  Renders dark stained bog oak — desaturated grey-brown,
   almost black, with the anatomy of real quarter/flat-sawn oak:
   1. Per-pixel growth rings — nested cathedral arches around a
      virtual pith placed far above/below the panel, distorted
@@ -4518,7 +4518,7 @@ return {
 })();
 
 // ============================================================
-// MODUL: BORG XR-09 Rhythm Composer
+// MODULE: BORG XR-09 Rhythm Composer
 // ============================================================
 const XR09 = (() => {
 const __inits = [];
@@ -4539,9 +4539,9 @@ function emptyPattern() {
 }
 
 const DEFAULT_PARAMS = {
-  masterVol: 0.8,       // vše normalizované 0–1
-  swing: 0,             // 0 = rovný beat, 1 = 75% shuffle
-  compMix: 0.35,        // paralelní komprese: podíl wet větve (0 = bez glue)
+  masterVol: 0.8,       // everything normalized 0–1
+  swing: 0,             // 0 = straight beat, 1 = 75% shuffle
+  compMix: 0.35,        // parallel compression: wet branch share (0 = no glue)
   kickTune: 0.4,
   kickDecay: 0.5,
   kickLevel: 0.85,
@@ -4564,14 +4564,14 @@ const S = {
   playing: false,
   tempo: 120,             // BPM (40–240)
   currentStep: 0,
-  bank: 0,                // aktivní pattern A–D
+  bank: 0,                // active pattern A–D
   banks: [emptyPattern(), emptyPattern(), emptyPattern(), emptyPattern()],
-  pattern: null,          // živá reference na banks[bank]
+  pattern: null,          // live reference to banks[bank]
   params: Object.assign({}, DEFAULT_PARAMS),
 };
 S.pattern = S.banks[S.bank];
 
-// Registr nástrojů — sequencer i grid UI se generují odsud
+// Instrument registry — both the sequencer and the grid UI are generated from here
 const INSTRUMENTS = [
   { id: 'kick',  label: 'BASS DRUM', play: (t, v) => playKick(t, v) },
   { id: 'snare', label: 'SNARE',     play: (t, v) => playSnare(t, v) },
@@ -4589,9 +4589,9 @@ const INSTRUMENTS = [
 
 const A = {
   ctx: null, master: null, noiseBuf: null, driveCurve: null, openHats: [],
-  lp: null, hp: null, sat: null, comp: null, dry: null, wet: null,   // analog bus + paralelní komprese
+  lp: null, hp: null, sat: null, comp: null, dry: null, wet: null,   // analog bus + parallel compression
 };
-const COMP_MAKEUP = 1.4;   // fixní makeup gain wet větve
+const COMP_MAKEUP = 1.4;   // fixed makeup gain of the wet branch
 
 function initAudio() {
   if (A.ctx) {
@@ -4601,7 +4601,7 @@ function initAudio() {
   A.ctx = Studio.getCtx();
   A.master = A.ctx.createGain();
   A.master.gain.value = S.params.masterVol;
-  // analog bus: šířka pásma analogového řetězce + jemná saturace „výstupního stupně"
+  // analog bus: analog chain bandwidth + subtle "output stage" saturation
   A.lp = A.ctx.createBiquadFilter();
   A.lp.type = 'lowpass';
   A.lp.frequency.value = 13000;
@@ -4611,7 +4611,7 @@ function initAudio() {
   A.sat = A.ctx.createWaveShaper();
   A.sat.curve = makeDriveCurve(1.3);
   A.sat.oversample = '2x';
-  // paralelní (NY) komprese: dry vždy 100 %, agresivně stlačená wet se přimíchává knobem COMP
+  // parallel (NY) compression: dry always at 100%, the heavily squashed wet branch is blended in with the COMP knob
   A.comp = A.ctx.createDynamicsCompressor();
   A.comp.threshold.value = -24;
   A.comp.knee.value = 6;
@@ -4633,7 +4633,7 @@ function initAudio() {
   A.driveCurve = makeDriveCurve(2.5);
 }
 
-// tanh saturace pro WaveShaper — sdílená curve, node se tvoří per hlas
+// tanh saturation for WaveShaper — shared curve, node created per voice
 function makeDriveCurve(amount) {
   const n = 1024;
   const curve = new Float32Array(n);
@@ -4644,37 +4644,37 @@ function makeDriveCurve(amount) {
   return curve;
 }
 
-// analogový drift — každý úder je nepatrně jiný (ladění, decay, hlasitost)
+// analog drift — every hit is slightly different (tuning, decay, level)
 function drift(base, pct) {
   return base * (1 + (Math.random() * 2 - 1) * pct);
 }
 
 function buildNoiseBuffer() {
-  const len = A.ctx.sampleRate;   // 1 s bílého šumu, sdílený všemi hlasy
+  const len = A.ctx.sampleRate;   // 1 s of white noise, shared by all voices
   const buf = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
   const data = buf.getChannelData(0);
   for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
   return buf;
 }
 
-// Kick po vzoru 909: sinus s pitch envelope + krátký click transient
+// 909-style kick: sine with a pitch envelope + short click transient
 function playKick(time, vel = 1) {
   const t = time !== undefined ? time : A.ctx.currentTime;
   const p = S.params;
-  const f0 = drift(40 + p.kickTune * 60, 0.015);       // základní ladění 40–100 Hz
-  const dur = drift(0.08 + p.kickDecay * 1.1, 0.05);   // délka doznění 0.08–1.18 s
+  const f0 = drift(40 + p.kickTune * 60, 0.015);       // base tuning 40–100 Hz
+  const dur = drift(0.08 + p.kickDecay * 1.1, 0.05);   // decay length 0.08–1.18 s
   const amp = Math.max(0.001, drift(p.kickLevel * vel, 0.04));
 
   const osc = A.ctx.createOscillator();
   osc.type = 'sine';
   osc.frequency.setValueAtTime(f0 * 3.5, t);
   osc.frequency.exponentialRampToValueAtTime(f0, t + 0.055);
-  const drive = A.ctx.createWaveShaper();   // saturace = teplejší tělo
+  const drive = A.ctx.createWaveShaper();   // saturation = warmer body
   drive.curve = A.driveCurve;
   const vca = A.ctx.createGain();
   vca.gain.setValueAtTime(0, t);
-  vca.gain.linearRampToValueAtTime(amp, t + 0.002);          // analogový attack (žádný digitální cvak)
-  vca.gain.setTargetAtTime(amp * 0.35, t + 0.002, 0.025);    // punch — RC vybíjení
+  vca.gain.linearRampToValueAtTime(amp, t + 0.002);          // analog attack (no digital click)
+  vca.gain.setTargetAtTime(amp * 0.35, t + 0.002, 0.025);    // punch — RC discharge
   vca.gain.setTargetAtTime(0.0001, t + 0.06, dur / 6);       // sub tail
   osc.connect(drive);
   drive.connect(vca);
@@ -4698,7 +4698,7 @@ function playKick(time, vel = 1) {
   click.stop(t + 0.03);
 }
 
-// Snare po vzoru 909: dva rozladěné oscilátory (tělo) + šum (snappy)
+// 909-style snare: two detuned oscillators (body) + noise (snappy)
 function playSnare(time, vel = 1) {
   const t = time !== undefined ? time : A.ctx.currentTime;
   const p = S.params;
@@ -4725,7 +4725,7 @@ function playSnare(time, vel = 1) {
   noise.buffer = A.noiseBuf;
   const hp = A.ctx.createBiquadFilter();
   hp.type = 'highpass';
-  hp.frequency.value = 400 + p.snareTone * 6000;   // TONE = jas šumu
+  hp.frequency.value = 400 + p.snareTone * 6000;   // TONE = noise brightness
   const ng = A.ctx.createGain();
   const snappy = amp * (0.25 + p.snareSnappy * 0.75);
   ng.gain.setValueAtTime(0, t);
@@ -4738,7 +4738,7 @@ function playSnare(time, vel = 1) {
   noise.start(t);
   noise.stop(t + dur + 0.05);
 
-  // krátký „crack" transient — úder paličky
+  // short "crack" transient — the stick hit
   const crack = A.ctx.createBufferSource();
   crack.buffer = A.noiseBuf;
   const chp = A.ctx.createBiquadFilter();
@@ -4754,7 +4754,7 @@ function playSnare(time, vel = 1) {
   crack.stop(t + 0.02);
 }
 
-// Clap: filtrovaný šum s trojitým retrigger envelope („flam") + dozvuk
+// Clap: filtered noise with a triple retrigger envelope ("flam") + tail
 function playClap(time, vel = 1) {
   const t = time !== undefined ? time : A.ctx.currentTime;
   const p = S.params;
@@ -4783,7 +4783,7 @@ function playClap(time, vel = 1) {
   noise.stop(t + dur + 0.05);
 }
 
-// Hi-hat: šest obdélníkových oscilátorů přes highpass (metalický mix)
+// Hi-hat: six square oscillators through a highpass (metallic mix)
 const HAT_RATIOS = [2, 3, 4.16, 5.43, 6.79, 8.21];
 
 function playHat(time, open, vel = 1) {
@@ -4792,9 +4792,9 @@ function playHat(time, open, vel = 1) {
   const dur = drift(open ? 0.15 + p.ohhDecay * 0.55 : 0.025 + p.chhDecay * 0.13, 0.05);
   const amp = Math.max(0.001, drift(p.hatLevel * vel * 0.55, 0.04));
 
-  if (!open) chokeOpenHats(t);   // closed hat utne znějící open hat
+  if (!open) chokeOpenHats(t);   // a closed hat chokes a ringing open hat
 
-  // bandpass + highpass vytáhne metalický „cink" místo syrového plechu
+  // bandpass + highpass brings out a metallic "ting" instead of raw sheet metal
   const bp = A.ctx.createBiquadFilter();
   bp.type = 'bandpass';
   bp.frequency.value = 10000;
@@ -4805,7 +4805,7 @@ function playHat(time, open, vel = 1) {
   const g = A.ctx.createGain();
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(amp * 2.5, t + 0.001);
-  g.gain.setTargetAtTime(amp * 0.8, t + 0.001, 0.004);   // rychlý „cink"
+  g.gain.setTargetAtTime(amp * 0.8, t + 0.001, 0.004);   // fast "ting"
   g.gain.setTargetAtTime(0.0001, t + 0.01, dur / 6);
   bp.connect(hp);
   hp.connect(g);
@@ -4814,7 +4814,7 @@ function playHat(time, open, vel = 1) {
   HAT_RATIOS.forEach(r => {
     const osc = A.ctx.createOscillator();
     osc.type = 'square';
-    osc.frequency.value = drift(130 * r, 0.004);   // pár centů jinak při každém úderu
+    osc.frequency.value = drift(130 * r, 0.004);   // a few cents different on every hit
     osc.connect(bp);
     osc.start(t);
     osc.stop(t + dur + 0.05);
@@ -4833,7 +4833,7 @@ function chokeOpenHats(t) {
   });
 }
 
-// Tom: laděný sinus s pomalým pitch dropem
+// Tom: tuned sine with a slow pitch drop
 const TOM_FREQS = [95, 140, 195];
 
 function playTom(time, idx, vel = 1) {
@@ -4858,12 +4858,12 @@ function playTom(time, idx, vel = 1) {
 }
 
 // ============================================================
-// SEQUENCER — lookahead scheduler nad Web Audio clockem
+// SEQUENCER — lookahead scheduler on top of the Web Audio clock
 // ============================================================
 
 const SEQ = {
   tickMs: 25,        // interval JS ticku
-  aheadSec: 0.1,     // kolik dopředu plánovat do audio clocku
+  aheadSec: 0.1,     // how far ahead to schedule into the audio clock
   nextTime: 0,
   step: 0,
   timer: null,
@@ -4892,9 +4892,9 @@ function seqStop() {
 
 function seqTick() {
   while (SEQ.nextTime < A.ctx.currentTime + SEQ.aheadSec) {
-    const stepDur = 60 / S.tempo / 4;   // 16tinové kroky, tempo se čte živě
-    // swing: liché indexy (offbeat 16tiny) se posouvají až o půl kroku (= 75% shuffle);
-    // grid SEQ.nextTime zůstává rovný, offset se přičítá jen při plánování
+    const stepDur = 60 / S.tempo / 4;   // 16th-note steps, tempo read live
+    // swing: odd indexes (offbeat 16ths) shift by up to half a step (= 75% shuffle);
+    // the SEQ.nextTime grid stays straight, the offset is only added when scheduling
     const swingOff = (SEQ.step % 2 === 1) ? S.params.swing * 0.5 * stepDur : 0;
     scheduleStep(SEQ.step, SEQ.nextTime + swingOff);
     SEQ.nextTime += stepDur;
@@ -4902,21 +4902,21 @@ function seqTick() {
   }
 }
 
-// fázový lock arpu (KOS-43): čas nejbližší osminové doby gridu ≥ t, null když sequencer neběží.
-// Osminy = sudé 16tinové kroky; swing posouvá jen liché kroky, osminový grid zůstává rovný.
+// arp phase lock (KOS-43): time of the nearest eighth-note grid beat ≥ t, null when the sequencer is not running.
+// Eighths = even 16th steps; swing only shifts the odd steps, the eighth-note grid stays straight.
 function seqNextEighth(t) {
   if (!S.playing) return null;
   const stepDur = 60 / S.tempo / 4;
   const eighth = stepDur * 2;
-  const ref = SEQ.nextTime + (SEQ.step % 2 ? stepDur : 0);   // nejbližší naplánovaná sudá 16tina
+  const ref = SEQ.nextTime + (SEQ.step % 2 ? stepDur : 0);   // nearest scheduled even 16th
   return ref + Math.ceil((t - ref) / eighth - 1e-6) * eighth;
 }
 
 function scheduleStep(step, time) {
-  const vel = S.pattern.accent[step] ? 1 : 0.65;   // accent zvedne velocity kroku
+  const vel = S.pattern.accent[step] ? 1 : 0.65;   // accent raises the step velocity
   INSTRUMENTS.forEach(inst => { if (S.pattern[inst.id][step]) inst.play(time, vel); });
   if (S.pattern.kick[step]) Studio.duckAt(time);   // sidechain: kick pumpuje synth bus
-  // vizuální kurzor synchronizovaný s audio časem naplánovaného kroku
+  // visual cursor synchronized with the audio time of the scheduled step
   const delayMs = Math.max(0, (time - A.ctx.currentTime) * 1000);
   setTimeout(() => { if (S.playing) paintCursor(step); }, delayMs);
 }
@@ -4951,7 +4951,7 @@ const KNOB_DEFS = {
   kickLevel: { get: () => S.params.kickLevel, set: v => S.params.kickLevel = v },
 };
 
-// parametry ostatních nástrojů — get/set přímo do S.params
+// parameters of the other instruments — get/set directly into S.params
 ['snareTune', 'snareTone', 'snareSnappy', 'snareDecay', 'snareLevel',
  'clapDecay', 'clapLevel', 'chhDecay', 'ohhDecay', 'hatLevel',
  'tomTune', 'tomDecay', 'tomLevel'].forEach(k => {
@@ -4998,7 +4998,7 @@ function updateTempoDisplay() {
 // ============================================================
 
 const STEP_GROUP_COLORS = ['#d23a2a', '#e07820', '#d9b32a', '#efece1'];
-const GRID_BTNS = {};   // id nástroje -> pole step tlačítek (pro repaint)
+const GRID_BTNS = {};   // instrument id -> array of step buttons (for repaint)
 
 function buildGrid() {
   const grid = document.getElementById('grid');
@@ -5059,7 +5059,7 @@ function initTransport() {
 }
 
 // ============================================================
-// PATTERNY & PRESETY (applyState / captureState)
+// PATTERNS & PRESETS (applyState / captureState)
 // ============================================================
 
 function paintBanks() {
@@ -5068,7 +5068,7 @@ function paintBanks() {
 
 function initBanks() {
   const copyBtn = document.getElementById('btn-copy');
-  let copyArm = false;   // COPY čeká na cílový pattern
+  let copyArm = false;   // COPY waits for the target pattern
   document.querySelectorAll('.bank').forEach((b, i) => {
     b.addEventListener('pointerdown', () => {
       initAudio();
@@ -5109,7 +5109,7 @@ function applyState(preset) {
   paintBanks();
 }
 
-// Factory presety — pattern jako string, 'x' = zapnutý krok
+// Factory presets — pattern as a string, 'x' = active step
 function st16(s) { return Array.from(s, c => c === 'x'); }
 
 function makePattern(rows) {
@@ -5143,7 +5143,7 @@ const FACTORY = {
     accent: 'x...x.....x.x...',
   }),
   jungle: makePreset(165, { swing: 0.15, compMix: 0.45, snareSnappy: 0.8, snareDecay: 0.3, chhDecay: 0.25, kickDecay: 0.35 }, {
-    // klasický amen break: kick 1+1&+3&, snare 2 a 4, ghost noty 2a/3e/4a
+    // classic amen break: kick 1+1&+3&, snare 2 and 4, ghost notes 2a/3e/4a
     kick:   'x.x.......x.....',
     snare:  '....x..x.x..x..x',
     chh:    'x.x.x.x.x.x.x...',

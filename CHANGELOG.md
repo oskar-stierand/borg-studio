@@ -4,6 +4,16 @@ All changes are listed newest first. The format follows [Keep a Changelog](https
 
 ---
 
+## [1.8] — 2026-07-16
+
+### Added
+- **README hero screenshot (KOS-48)** — a single image under the title showing all three units: the XS-20 synth (OXYGENE IV patch, both LFO cables plugged), the CX-4 mixing console, and the XR-09 drum machine (jungle / amen break pattern)
+
+### Fixed
+- **Czech UI label missed by the translation (KOS-47)** — the drum grid header `click a track name to trigger` (the diacritics were HTML-entity-encoded `&aacute;`, so the earlier raw-diacritic scan didn't catch it; same fix as XR-09 KOS-32)
+
+---
+
 ## [1.7] — 2026-07-15
 
 ### Changed

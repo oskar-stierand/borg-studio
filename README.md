@@ -1,5 +1,7 @@
 # BORG STUDIO
 
+![BORG STUDIO — XS-20 (OXYGENE IV patch) + CX-4 console + XR-09 (jungle pattern)](docs/screenshots/borg-studio.png)
+
 A single-file web studio combining two instruments of the BORG family into one ultimate machine:
 
 - **BORG XS-20** — semi-modular synthesizer (VCO → VCF → VCA, patchbay, arpeggiator, effects, MIDI)
